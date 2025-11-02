@@ -1,7 +1,11 @@
-<aside class="sidebar bg-light" id="sidebar" style="width: 250px; min-height: 100vh; position: fixed; left: 0; top: 0; border-right: 1px solid #dee2e6; padding: 20px; transition: all 0.3s;">
+<?php
+// Mendapatkan nama file saat ini
+$current_page = basename($_SERVER['PHP_SELF']);
+?>
+<aside class="sidebar" id="sidebar" style="width: 250px; min-height: 100vh; position: fixed; left: 0; top: 0; border-right: 1px solid rgba(255, 255, 255, 0.2); padding: 20px; transition: all 0.3s;">
     <!-- Header Sidebar -->
     <div class="sidebar-header mb-4 text-center">
-        <i class="bi bi-bank fs-2 text-primary"></i>
+        <i class="bi bi-bank fs-2 text-white"></i>
         <h4 class="mt-2 mb-0">Bank System</h4>
         <small class="text-muted">Admin Panel</small>
     </div>
@@ -9,20 +13,20 @@
     <!-- Menu Items -->
     <nav class="sidebar-nav">
         <ul class="nav flex-column">
-            <li class="nav-item mb-2">
-                <a class="nav-link menu-item" href="add_nasabah.php">
+            <li class="nav-item mb-2"></li>
+                <a class="nav-link menu-item <?php echo ($current_page == 'add_nasabah.php') ? 'active' : ''; ?>" href="add_nasabah.php">
                     <i class="bi bi-person-plus me-2"></i>
                     Tambah Nasabah
                 </a>
             </li>
             <li class="nav-item mb-2">
-                <a class="nav-link menu-item" href="upload_document.php">
+                <a class="nav-link menu-item <?php echo ($current_page == 'upload_document.php') ? 'active' : ''; ?>" href="upload_document.php">
                     <i class="bi bi-file-earmark-arrow-up me-2"></i>
                     Upload Dokumen
                 </a>
             </li>
             <li class="nav-item mb-2">
-                <a class="nav-link menu-item" href="virtual_atm.php">
+                <a class="nav-link menu-item <?php echo ($current_page == 'virtual_atm.php') ? 'active' : ''; ?>" href="virtual_atm.php">
                     <i class="bi bi-atm me-2"></i>
                     Virtual ATM
                 </a>
@@ -42,10 +46,28 @@
 <style>
 .sidebar {
     z-index: 1000;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%) !important;
+    color: white;
+}
+
+.sidebar-header {
+    color: white;
+}
+
+.sidebar-header h4 {
+    color: white !important;
+}
+
+.sidebar-header small.text-muted {
+    color: rgba(255, 255, 255, 0.75) !important;
+}
+
+.sidebar .text-muted {
+    color: rgba(255, 255, 255, 0.75) !important;
 }
 
 .menu-item {
-    color: #495057;
+    color: rgba(255, 255, 255, 0.9) !important;
     padding: 10px 15px;
     border-radius: 5px;
     transition: all 0.2s;
@@ -53,17 +75,26 @@
 }
 
 .menu-item:hover {
-    background-color: #e9ecef;
-    color: #667eea;
+    background-color: rgba(255, 255, 255, 0.2) !important;
+    color: white !important;
 }
 
 .menu-item.active {
-    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-    color: white;
+    background: rgba(255, 255, 255, 0.3) !important;
+    color: white !important;
 }
 
 .menu-item i {
     width: 20px;
+}
+
+.sidebar-footer .menu-item.text-danger {
+    color: rgba(255, 255, 255, 0.9) !important;
+}
+
+.sidebar-footer .menu-item.text-danger:hover {
+    background-color: rgba(255, 255, 255, 0.2) !important;
+    color: white !important;
 }
 </style>
 
