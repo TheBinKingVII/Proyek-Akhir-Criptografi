@@ -13,7 +13,13 @@ $current_page = basename($_SERVER['PHP_SELF']);
     <!-- Menu Items -->
     <nav class="sidebar-nav">
         <ul class="nav flex-column">
-            <li class="nav-item mb-2"></li>
+            <li class="nav-item mb-2">
+                <a class="nav-link menu-item <?php echo ($current_page == 'dashboard.php' || $current_page == 'index.php') ? 'active' : ''; ?>" href="dashboard.php">
+                    <i class="bi bi-speedometer2 me-2"></i>
+                    Dashboard
+                </a>
+            </li>
+            <li class="nav-item mb-2">
                 <a class="nav-link menu-item <?php echo ($current_page == 'add_nasabah.php') ? 'active' : ''; ?>" href="add_nasabah.php">
                     <i class="bi bi-person-plus me-2"></i>
                     Tambah Nasabah
