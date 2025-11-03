@@ -32,11 +32,18 @@ $current_page = basename($_SERVER['PHP_SELF']);
                 </a>
             </li>
             <li class="nav-item mb-2">
+                <a class="nav-link menu-item <?php echo ($current_page == 'pelaporan.php') ? 'active' : ''; ?>" href="pelaporan.php">
+                    <i class="bi bi-flag me-2"></i>
+                    Pelaporan
+                </a>
+            </li>
+            <li class="nav-item mb-2">
                 <a class="nav-link menu-item <?php echo ($current_page == 'virtual_atm.php') ? 'active' : ''; ?>" href="virtual_atm.php">
                     <i class="bi bi-atm me-2"></i>
                     Virtual ATM
                 </a>
             </li>
+            
         </ul>
     </nav>
 
