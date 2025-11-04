@@ -1,4 +1,20 @@
-<?php session_start(); ?>
+<?php session_start();
+require_once '../logic/session.php';
+require_once '../logic/db.php';
+// Jika sudah terdaftar nasabah, redirect ke dashboard
+if (is_logged_in()) {
+    if ($stmt = $mysqli->prepare('SELECT id FROM nasabah WHERE created_by = ? LIMIT 1')) {
+        $stmt->bind_param('i', $_SESSION['user']['id']);
+        $stmt->execute();
+        $stmt->store_result();
+        if ($stmt->num_rows > 0) {
+            header('Location: dashboard.php');
+            exit;
+        }
+        $stmt->close();
+    }
+}
+?>
 <!DOCTYPE html>
 <html lang="id">
 <head>

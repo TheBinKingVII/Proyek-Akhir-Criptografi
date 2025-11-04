@@ -1,6 +1,26 @@
 <?php
 // Mendapatkan nama file saat ini
 $current_page = basename($_SERVER['PHP_SELF']);
+
+// Session & DB untuk cek status nasabah
+if (session_status() !== PHP_SESSION_ACTIVE) {
+    session_start();
+}
+$hasNasabah = false;
+if (isset($_SESSION['user']['id'])) {
+    // safe include db relative to this file
+    $dbPath = __DIR__ . '/../logic/db.php';
+    if (file_exists($dbPath)) {
+        require_once $dbPath;
+        if ($stmt = $mysqli->prepare('SELECT id FROM nasabah WHERE created_by = ? LIMIT 1')) {
+            $stmt->bind_param('i', $_SESSION['user']['id']);
+            $stmt->execute();
+            $stmt->store_result();
+            $hasNasabah = $stmt->num_rows > 0;
+            $stmt->close();
+        }
+    }
+}
 ?>
 <aside class="sidebar" id="sidebar" style="width: 250px; min-height: 100vh; position: fixed; left: 0; top: 0; border-right: 1px solid rgba(255, 255, 255, 0.2); padding: 20px; transition: all 0.3s;">
     <!-- Header Sidebar -->
@@ -19,24 +39,28 @@ $current_page = basename($_SERVER['PHP_SELF']);
                     Dashboard
                 </a>
             </li>
-            <li class="nav-item mb-2">
-                <a class="nav-link menu-item <?php echo ($current_page == 'add_nasabah.php') ? 'active' : ''; ?>" href="add_nasabah.php">
-                    <i class="bi bi-person-plus me-2"></i>
-                    Daftar Nasabah
-                </a>
-            </li>
+            <?php if (!$hasNasabah): ?>
+                <li class="nav-item mb-2">
+                    <a class="nav-link menu-item <?php echo ($current_page == 'add_nasabah.php') ? 'active' : ''; ?>" href="add_nasabah.php">
+                        <i class="bi bi-person-plus me-2"></i>
+                        Daftar Nasabah
+                    </a>
+                </li>
+            <?php endif; ?>
             <li class="nav-item mb-2">
                 <a class="nav-link menu-item <?php echo ($current_page == 'pelaporan.php') ? 'active' : ''; ?>" href="pelaporan.php">
                     <i class="bi bi-flag me-2"></i>
                     Pelaporan
                 </a>
             </li>
-            <li class="nav-item mb-2">
-                <a class="nav-link menu-item <?php echo ($current_page == 'virtual_atm.php') ? 'active' : ''; ?>" href="virtual_atm.php">
-                    <i class="bi bi-atm me-2"></i>
-                    Virtual ATM
-                </a>
-            </li>
+            <?php if ($hasNasabah): ?>
+                <li class="nav-item mb-2">
+                    <a class="nav-link menu-item <?php echo ($current_page == 'virtual_atm.php') ? 'active' : ''; ?>" href="virtual_atm.php">
+                        <i class="bi bi-atm me-2"></i>
+                        Virtual ATM
+                    </a>
+                </li>
+            <?php endif; ?>
             
         </ul>
     </nav>
