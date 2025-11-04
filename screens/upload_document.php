@@ -145,7 +145,7 @@
         <div class="d-flex justify-content-between align-items-center mb-4">
             <div>
                 <h2 class="mb-0">Upload Dokumen</h2>
-                <small class="text-muted">Unggah dokumen nasabah</small>
+                <small class="text-muted">Unggah dokumen Anda</small>
             </div>
         </div>
 
@@ -154,23 +154,10 @@
             <div class="col-md-12">
                 <div class="card upload-card">
                     <div class="card-header">
-                        <h5 class="mb-0"><i class="bi bi-cloud-upload-fill me-2"></i>Upload Dokumen Nasabah</h5>
+                        <h5 class="mb-0"><i class="bi bi-cloud-upload-fill me-2"></i>Upload Dokumen Saya</h5>
                     </div>
                     <div class="card-body p-4">
                         <form action="../logic/upload_document_process.php" method="POST" enctype="multipart/form-data" id="formUploadDoc">
-                            <!-- Pilih Nasabah -->
-                            <div class="mb-4">
-                                <label for="nasabah_id" class="form-label fw-bold">
-                                    <i class="bi bi-person-circle me-2"></i>Pilih Nasabah <span class="text-danger">*</span>
-                                </label>
-                                <select class="form-select form-select-lg" id="nasabah_id" name="nasabah_id" required>
-                                    <option value="">-- Pilih Nasabah --</option>
-                                    <option value="1">John Doe - NIK: 1234567890123456</option>
-                                    <option value="2">Jane Smith - NIK: 2345678901234567</option>
-                                    <!-- Data akan diambil dari database -->
-                                </select>
-                                <small class="text-muted">Pilih nasabah yang akan diunggah dokumennya</small>
-                            </div>
 
                             <!-- Jenis Dokumen -->
                             <div class="mb-4">

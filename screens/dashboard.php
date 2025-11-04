@@ -1,3 +1,72 @@
+<?php
+session_start();
+require_once '../logic/session.php';
+require_once '../logic/db.php';
+require_once '../logic/encryption.php';
+$safeDecryptDefined = function_exists('safeDecrypt');
+if (!$safeDecryptDefined) {
+    function safeDecrypt(?string $val): string {
+        if ($val === null || $val === '') return '';
+        try {
+            return decrypt3DES($val);
+        } catch (Exception $e) {
+            return '';
+        }
+    }
+}
+
+// Dekripsi dengan fallback ke nilai asli jika dekripsi kosong
+if (!function_exists('safeDecryptOrRaw')) {
+    function safeDecryptOrRaw(?string $raw): string {
+        $raw = $raw ?? '';
+        $dec = safeDecrypt($raw);
+        if ($dec !== '') return $dec;
+        return $raw; // fallback tampilkan nilai asli jika ada
+    }
+}
+
+// Normalisasi NIK: coba dekripsi, jika hasil 16 digit gunakan itu; jika tidak, gunakan nilai asli jika 16 digit
+// normalizeNik tidak diperlukan lagi; kita gunakan dekripsi biasa dengan fallback
+
+// Pastikan user login
+if (!is_logged_in()) {
+    header('Location: login.php');
+    exit;
+}
+
+$user = $_SESSION['user'];
+
+// Ambil data nasabah milik user (jika ada)
+$nasabah = null;
+if ($stmt = $mysqli->prepare('SELECT id, nama_lengkap, nik, tempat_lahir, tanggal_lahir, jenis_kelamin, status_pernikahan, no_telepon, email, alamat, provinsi, kota, kode_pos, pekerjaan, pendapatan, created_at FROM nasabah WHERE created_by = ? ORDER BY id DESC LIMIT 1')) {
+    $stmt->bind_param('i', $user['id']);
+    $stmt->execute();
+    $result = $stmt->get_result();
+    $row = $result ? $result->fetch_assoc() : null;
+    $stmt->close();
+
+    if ($row) {
+        $nasabah = [ 'id' => (int)$row['id'] ];
+        // Dekripsi per field agar robust
+        $nasabah['nama_lengkap'] = safeDecrypt($row['nama_lengkap']);
+        // NIK didekripsi seperti field lain
+        $nasabah['nik'] = safeDecrypt($row['nik']);
+        $nasabah['tempat_lahir'] = safeDecrypt($row['tempat_lahir']);
+        $nasabah['tanggal_lahir'] = $row['tanggal_lahir'];
+        $nasabah['jenis_kelamin'] = $row['jenis_kelamin'];
+        $nasabah['status_pernikahan'] = $row['status_pernikahan'];
+        $nasabah['no_telepon'] = safeDecrypt($row['no_telepon']);
+        $nasabah['email'] = safeDecrypt($row['email']);
+        $nasabah['alamat'] = safeDecrypt($row['alamat']);
+        $nasabah['provinsi'] = safeDecrypt($row['provinsi']);
+        $nasabah['kota'] = safeDecrypt($row['kota']);
+        $nasabah['kode_pos'] = $row['kode_pos'];
+        $nasabah['pekerjaan'] = safeDecrypt($row['pekerjaan']);
+        $nasabah['pendapatan'] = $row['pendapatan'];
+        $nasabah['created_at'] = $row['created_at'];
+    }
+}
+?>
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -120,7 +189,7 @@
         <div class="d-flex justify-content-between align-items-center mb-4">
             <div>
                 <h2 class="mb-0">Dashboard</h2>
-                <small class="text-muted">Selamat datang di sistem bank</small>
+                <small class="text-muted">Selamat datang, <?php echo htmlspecialchars($user['full_name'] ?? $user['username']); ?></small>
             </div>
         </div>
 
@@ -130,9 +199,9 @@
                 <i class="bi bi-person-circle"></i>
             </div>
             <div class="text-center">
-                <h3 class="mb-2">John Doe</h3>
-                <p class="mb-1 opacity-75">Admin Bank</p>
-                <p class="mb-0 opacity-75"><i class="bi bi-envelope me-1"></i>john.doe@bank.com</p>
+                <h3 class="mb-2"><?php echo htmlspecialchars($nasabah['nama_lengkap'] ?? ($user['full_name'] ?? $user['username'])); ?></h3>
+                <p class="mb-1 opacity-75">Nasabah</p>
+                <p class="mb-0 opacity-75"><i class="bi bi-envelope me-1"></i><?php echo htmlspecialchars($nasabah['email'] ?? $user['email']); ?></p>
             </div>
         </div>
 
@@ -151,7 +220,7 @@
                                         <i class="bi bi-person-fill me-2"></i>Nama Lengkap
                                     </div>
                                     <div class="info-value">
-                                        John Doe
+                                        <?php echo htmlspecialchars($nasabah['nama_lengkap'] ?? '-'); ?>
                                     </div>
                                 </div>
                                 <div class="info-item">
@@ -159,7 +228,7 @@
                                         <i class="bi bi-card-text me-2"></i>NIK
                                     </div>
                                     <div class="info-value">
-                                        1234567890123456
+                                        <?php echo htmlspecialchars($nasabah['nik'] ?? '-'); ?>
                                     </div>
                                 </div>
                                 <div class="info-item">
@@ -167,7 +236,7 @@
                                         <i class="bi bi-gender-ambiguous me-2"></i>Jenis Kelamin
                                     </div>
                                     <div class="info-value">
-                                        Laki-laki
+                                        <?php echo htmlspecialchars($nasabah['jenis_kelamin'] ?? '-'); ?>
                                     </div>
                                 </div>
                                 <div class="info-item">
@@ -175,7 +244,7 @@
                                         <i class="bi bi-calendar me-2"></i>Tanggal Lahir
                                     </div>
                                     <div class="info-value">
-                                        15 Januari 1990
+                                        <?php echo htmlspecialchars($nasabah['tanggal_lahir'] ?? '-'); ?>
                                     </div>
                                 </div>
                                 <div class="info-item">
@@ -183,7 +252,7 @@
                                         <i class="bi bi-heart me-2"></i>Status Pernikahan
                                     </div>
                                     <div class="info-value">
-                                        Menikah
+                                        <?php echo htmlspecialchars($nasabah['status_pernikahan'] ?? '-'); ?>
                                     </div>
                                 </div>
                             </div>
@@ -193,7 +262,7 @@
                                         <i class="bi bi-envelope me-2"></i>Email
                                     </div>
                                     <div class="info-value">
-                                        john.doe@bank.com
+                                        <?php echo htmlspecialchars($nasabah['email'] ?? $user['email']); ?>
                                     </div>
                                 </div>
                                 <div class="info-item">
@@ -201,7 +270,7 @@
                                         <i class="bi bi-phone me-2"></i>No. Telepon
                                     </div>
                                     <div class="info-value">
-                                        081234567890
+                                        <?php echo htmlspecialchars($nasabah['no_telepon'] ?? '-'); ?>
                                     </div>
                                 </div>
                                 <div class="info-item">
@@ -209,7 +278,7 @@
                                         <i class="bi bi-geo-alt-fill me-2"></i>Alamat
                                     </div>
                                     <div class="info-value">
-                                        Jl. Sudirman No. 123, Jakarta Pusat, DKI Jakarta 10220
+                                        <?php echo htmlspecialchars(($nasabah['alamat'] ?? '-') . (isset($nasabah['kota']) ? ', ' . $nasabah['kota'] : '') . (isset($nasabah['provinsi']) ? ', ' . $nasabah['provinsi'] : '') . (isset($nasabah['kode_pos']) ? ' ' . $nasabah['kode_pos'] : '')); ?>
                                     </div>
                                 </div>
                                 <div class="info-item">
@@ -217,7 +286,7 @@
                                         <i class="bi bi-briefcase me-2"></i>Pekerjaan
                                     </div>
                                     <div class="info-value">
-                                        Admin Bank
+                                        <?php echo htmlspecialchars($nasabah['pekerjaan'] ?? '-'); ?>
                                     </div>
                                 </div>
                                 <div class="info-item">
@@ -225,7 +294,7 @@
                                         <i class="bi bi-calendar-check me-2"></i>Bergabung Sejak
                                     </div>
                                     <div class="info-value">
-                                        01 Januari 2020
+                                        <?php echo htmlspecialchars(isset($nasabah['created_at']) ? date('d M Y', strtotime($nasabah['created_at'])) : '-'); ?>
                                     </div>
                                 </div>
                             </div>

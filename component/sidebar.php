@@ -7,7 +7,7 @@ $current_page = basename($_SERVER['PHP_SELF']);
     <div class="sidebar-header mb-4 text-center">
         <i class="bi bi-bank fs-2 text-white"></i>
         <h4 class="mt-2 mb-0">Bank System</h4>
-        <small class="text-muted">Admin Panel</small>
+        <small class="text-muted">Portal Nasabah</small>
     </div>
 
     <!-- Menu Items -->
@@ -22,13 +22,7 @@ $current_page = basename($_SERVER['PHP_SELF']);
             <li class="nav-item mb-2">
                 <a class="nav-link menu-item <?php echo ($current_page == 'add_nasabah.php') ? 'active' : ''; ?>" href="add_nasabah.php">
                     <i class="bi bi-person-plus me-2"></i>
-                    Tambah Nasabah
-                </a>
-            </li>
-            <li class="nav-item mb-2">
-                <a class="nav-link menu-item <?php echo ($current_page == 'upload_document.php') ? 'active' : ''; ?>" href="upload_document.php">
-                    <i class="bi bi-file-earmark-arrow-up me-2"></i>
-                    Upload Dokumen
+                    Daftar Nasabah
                 </a>
             </li>
             <li class="nav-item mb-2">
@@ -49,7 +43,7 @@ $current_page = basename($_SERVER['PHP_SELF']);
 
     <!-- Logout -->
     <div class="sidebar-footer position-absolute bottom-0 mb-4" style="width: calc(100% - 40px);">
-        <a href="/Coba/features/auth/screens/login.php?logout=1" class="nav-link menu-item text-danger">
+        <a href="../logic/logout.php" class="nav-link menu-item text-danger">
             <i class="bi bi-box-arrow-right me-2"></i>
             Logout
         </a>

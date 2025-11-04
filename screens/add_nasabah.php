@@ -1,3 +1,4 @@
+<?php session_start(); ?>
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -56,6 +57,84 @@
             padding-bottom: 0.5rem;
             border-bottom: 2px solid #e9ecef;
         }
+        .upload-area {
+            border: 2px dashed #667eea;
+            border-radius: 10px;
+            padding: 30px;
+            text-align: center;
+            background-color: #f8f9ff;
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+        .upload-area:hover {
+            border-color: #764ba2;
+            background-color: #f0f0ff;
+        }
+        .upload-area.dragover {
+            border-color: #764ba2;
+            background-color: #e8e8ff;
+        }
+        .upload-icon {
+            font-size: 2.5rem;
+            color: #667eea;
+            margin-bottom: 1rem;
+        }
+        .file-input {
+            display: none;
+        }
+        .file-preview {
+            margin-top: 15px;
+            padding: 10px;
+            background-color: #f8f9fa;
+            border-radius: 8px;
+            display: none;
+        }
+        .file-preview.show {
+            display: block;
+        }
+        .file-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 8px;
+            background: white;
+            border-radius: 5px;
+            margin-bottom: 8px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+        }
+        .file-item:last-child {
+            margin-bottom: 0;
+        }
+        .file-info {
+            display: flex;
+            align-items: center;
+            flex: 1;
+        }
+        .file-icon {
+            font-size: 1.2rem;
+            margin-right: 10px;
+            color: #667eea;
+        }
+        .file-name {
+            font-weight: 500;
+            color: #495057;
+            font-size: 0.9rem;
+        }
+        .file-size {
+            color: #6c757d;
+            font-size: 0.8rem;
+            margin-left: 10px;
+        }
+        .btn-remove-file {
+            background: none;
+            border: none;
+            color: #dc3545;
+            cursor: pointer;
+            padding: 5px;
+        }
+        .btn-remove-file:hover {
+            color: #c82333;
+        }
     </style>
 </head>
 <body>
@@ -67,8 +146,8 @@
         <!-- Page Header -->
         <div class="d-flex justify-content-between align-items-center mb-4">
             <div>
-                <h2 class="mb-0">Tambah Nasabah</h2>
-                <small class="text-muted">Registrasi nasabah baru</small>
+                <h2 class="mb-0">Daftar Nasabah</h2>
+                <small class="text-muted">Lengkapi data diri Anda sebagai nasabah</small>
             </div>
         </div>
 
@@ -77,10 +156,33 @@
             <div class="col-md-12">
                 <div class="card form-card">
                     <div class="card-header">
-                        <h5 class="mb-0"><i class="bi bi-person-plus-fill me-2"></i>Form Registrasi Nasabah</h5>
+                        <h5 class="mb-0"><i class="bi bi-person-plus-fill me-2"></i>Form Data Nasabah</h5>
                     </div>
                     <div class="card-body p-4">
-                        <form action="../logic/add_nasabah_process.php" method="POST" id="formAddNasabah">
+                        <?php
+                        // Tampilkan pesan error jika ada
+                        if (isset($_SESSION['add_nasabah_errors']) && !empty($_SESSION['add_nasabah_errors'])) {
+                            echo '<div class="alert alert-danger" role="alert">';
+                            echo '<i class="bi bi-exclamation-triangle-fill me-2"></i>';
+                            echo '<ul class="mb-0">';
+                            foreach ($_SESSION['add_nasabah_errors'] as $error) {
+                                echo '<li>' . htmlspecialchars($error) . '</li>';
+                            }
+                            echo '</ul>';
+                            echo '</div>';
+                            unset($_SESSION['add_nasabah_errors']);
+                        }
+                        
+                        // Tampilkan pesan sukses jika ada
+                        if (isset($_SESSION['add_nasabah_success'])) {
+                            echo '<div class="alert alert-success" role="alert">';
+                            echo '<i class="bi bi-check-circle-fill me-2"></i>';
+                            echo htmlspecialchars($_SESSION['add_nasabah_success']);
+                            echo '</div>';
+                            unset($_SESSION['add_nasabah_success']);
+                        }
+                        ?>
+                        <form action="../logic/add_nasabah_process.php" method="POST" enctype="multipart/form-data" id="formAddNasabah">
                             <!-- Data Pribadi -->
                             <h6 class="form-section-title">
                                 <i class="bi bi-person-fill me-2"></i>Data Pribadi
@@ -152,10 +254,11 @@
                                     <input type="tel" class="form-control" id="no_telepon" name="no_telepon" placeholder="08xxxxxxxxxx" pattern="[0-9]{10,13}" required>
                                 </div>
                                 <div class="col-md-6 mb-3">
-                                    <label for="email" class="form-label">
-                                        <i class="bi bi-envelope me-1"></i>Email <span class="text-danger">*</span>
-                                    </label>
-                                    <input type="email" class="form-control" id="email" name="email" placeholder="nama@email.com" required>
+                                <label for="email" class="form-label">
+                                    <i class="bi bi-envelope me-1"></i>Email (mengikuti email akun) <span class="text-danger">*</span>
+                                </label>
+                                <input type="email" class="form-control" id="email" name="email" value="<?php echo isset($_SESSION['user']['email']) ? htmlspecialchars($_SESSION['user']['email']) : ''; ?>" readonly>
+                                <small class="text-muted">Email diambil dari akun yang digunakan saat register/login</small>
                                 </div>
                             </div>
 
@@ -219,9 +322,146 @@
                                 </div>
                             </div>
 
+                            <!-- Upload Dokumen -->
+                            <h6 class="form-section-title mt-4">
+                                <i class="bi bi-file-earmark-arrow-up-fill me-2"></i>Upload Dokumen
+                            </h6>
+                            
+                            <!-- Upload KTP -->
+                            <div class="mb-4">
+                                <label class="form-label fw-bold mb-2">
+                                    <i class="bi bi-card-heading text-primary me-2"></i>KTP <span class="text-danger">*</span>
+                                </label>
+                                <div class="upload-area" onclick="document.getElementById('fileKtp').click()" 
+                                     ondrop="handleDrop(event, 'ktp')" ondragover="handleDragOver(event)" ondragleave="handleDragLeave(event)">
+                                    <input type="file" id="fileKtp" name="file_ktp" class="file-input" 
+                                           accept=".pdf,.jpg,.jpeg,.png" required onchange="handleFileSelect(this.files, 'ktp')">
+                                    <div class="upload-icon">
+                                        <i class="bi bi-cloud-upload"></i>
+                                    </div>
+                                    <h6 class="mb-2">Klik untuk memilih file atau seret file di sini</h6>
+                                    <p class="text-muted mb-0">
+                                        <small>Format: PDF, JPG, PNG (Max: 5MB)</small>
+                                    </p>
+                                </div>
+                                <div class="file-preview" id="filePreviewKtp">
+                                    <div id="fileListKtp"></div>
+                                </div>
+                            </div>
+
+                            <!-- Upload Kartu Keluarga -->
+                            <div class="mb-4">
+                                <label class="form-label fw-bold mb-2">
+                                    <i class="bi bi-people text-success me-2"></i>Kartu Keluarga <span class="text-danger">*</span>
+                                </label>
+                                <div class="upload-area" onclick="document.getElementById('fileKk').click()" 
+                                     ondrop="handleDrop(event, 'kk')" ondragover="handleDragOver(event)" ondragleave="handleDragLeave(event)">
+                                    <input type="file" id="fileKk" name="file_kk" class="file-input" 
+                                           accept=".pdf,.jpg,.jpeg,.png" required onchange="handleFileSelect(this.files, 'kk')">
+                                    <div class="upload-icon">
+                                        <i class="bi bi-cloud-upload"></i>
+                                    </div>
+                                    <h6 class="mb-2">Klik untuk memilih file atau seret file di sini</h6>
+                                    <p class="text-muted mb-0">
+                                        <small>Format: PDF, JPG, PNG (Max: 5MB)</small>
+                                    </p>
+                                </div>
+                                <div class="file-preview" id="filePreviewKk">
+                                    <div id="fileListKk"></div>
+                                </div>
+                            </div>
+
+                            <!-- Upload NPWP -->
+                            <div class="mb-4">
+                                <label class="form-label fw-bold mb-2">
+                                    <i class="bi bi-receipt text-warning me-2"></i>NPWP <span class="text-danger">*</span>
+                                </label>
+                                <div class="upload-area" onclick="document.getElementById('fileNpwp').click()" 
+                                     ondrop="handleDrop(event, 'npwp')" ondragover="handleDragOver(event)" ondragleave="handleDragLeave(event)">
+                                    <input type="file" id="fileNpwp" name="file_npwp" class="file-input" 
+                                           accept=".pdf,.jpg,.jpeg,.png" required onchange="handleFileSelect(this.files, 'npwp')">
+                                    <div class="upload-icon">
+                                        <i class="bi bi-cloud-upload"></i>
+                                    </div>
+                                    <h6 class="mb-2">Klik untuk memilih file atau seret file di sini</h6>
+                                    <p class="text-muted mb-0">
+                                        <small>Format: PDF, JPG, PNG (Max: 5MB)</small>
+                                    </p>
+                                </div>
+                                <div class="file-preview" id="filePreviewNpwp">
+                                    <div id="fileListNpwp"></div>
+                                </div>
+                            </div>
+
+                            <!-- Upload Foto -->
+                            <div class="mb-4">
+                                <label class="form-label fw-bold mb-2">
+                                    <i class="bi bi-image text-info me-2"></i>Pas Foto 3x4 <span class="text-danger">*</span>
+                                </label>
+                                <div class="upload-area" onclick="document.getElementById('fileFoto').click()" 
+                                     ondrop="handleDrop(event, 'foto')" ondragover="handleDragOver(event)" ondragleave="handleDragLeave(event)">
+                                    <input type="file" id="fileFoto" name="file_foto" class="file-input" 
+                                           accept=".jpg,.jpeg,.png" required onchange="handleFileSelect(this.files, 'foto')">
+                                    <div class="upload-icon">
+                                        <i class="bi bi-cloud-upload"></i>
+                                    </div>
+                                    <h6 class="mb-2">Klik untuk memilih file atau seret file di sini</h6>
+                                    <p class="text-muted mb-0">
+                                        <small>Format: JPG, PNG (Max: 5MB)</small>
+                                    </p>
+                                </div>
+                                <div class="file-preview" id="filePreviewFoto">
+                                    <div id="fileListFoto"></div>
+                                </div>
+                            </div>
+
+                            <!-- Upload Slip Gaji -->
+                            <div class="mb-4">
+                                <label class="form-label fw-bold mb-2">
+                                    <i class="bi bi-file-earmark-spreadsheet text-danger me-2"></i>Slip Gaji <span class="text-danger">*</span>
+                                </label>
+                                <div class="upload-area" onclick="document.getElementById('fileSlipGaji').click()" 
+                                     ondrop="handleDrop(event, 'slip_gaji')" ondragover="handleDragOver(event)" ondragleave="handleDragLeave(event)">
+                                    <input type="file" id="fileSlipGaji" name="file_slip_gaji" class="file-input" 
+                                           accept=".pdf,.jpg,.jpeg,.png" required onchange="handleFileSelect(this.files, 'slip_gaji')">
+                                    <div class="upload-icon">
+                                        <i class="bi bi-cloud-upload"></i>
+                                    </div>
+                                    <h6 class="mb-2">Klik untuk memilih file atau seret file di sini</h6>
+                                    <p class="text-muted mb-0">
+                                        <small>Format: PDF, JPG, PNG (Max: 5MB)</small>
+                                    </p>
+                                </div>
+                                <div class="file-preview" id="filePreviewSlipGaji">
+                                    <div id="fileListSlipGaji"></div>
+                                </div>
+                            </div>
+
+                            <!-- Upload Dokumen Lainnya (Opsional) -->
+                            <div class="mb-4">
+                                <label class="form-label fw-bold mb-2">
+                                    <i class="bi bi-file-earmark text-secondary me-2"></i>Dokumen Lainnya (Opsional)
+                                </label>
+                                <div class="upload-area" onclick="document.getElementById('fileLainnya').click()" 
+                                     ondrop="handleDrop(event, 'lainnya')" ondragover="handleDragOver(event)" ondragleave="handleDragLeave(event)">
+                                    <input type="file" id="fileLainnya" name="file_lainnya" class="file-input" 
+                                           accept=".pdf,.jpg,.jpeg,.png,.doc,.docx" onchange="handleFileSelect(this.files, 'lainnya')">
+                                    <div class="upload-icon">
+                                        <i class="bi bi-cloud-upload"></i>
+                                    </div>
+                                    <h6 class="mb-2">Klik untuk memilih file atau seret file di sini</h6>
+                                    <p class="text-muted mb-0">
+                                        <small>Format: PDF, JPG, PNG, DOC, DOCX (Max: 5MB)</small>
+                                    </p>
+                                </div>
+                                <div class="file-preview" id="filePreviewLainnya">
+                                    <div id="fileListLainnya"></div>
+                                </div>
+                            </div>
+
                             <!-- Tombol Submit -->
                             <div class="d-flex justify-content-end gap-2 mt-4 pt-3 border-top">
-                                <button type="reset" class="btn btn-outline-secondary">
+                                <button type="reset" class="btn btn-outline-secondary" onclick="resetForm()">
                                     <i class="bi bi-arrow-counterclockwise me-2"></i>Reset Form
                                 </button>
                                 <button type="submit" class="btn btn-primary btn-submit text-white">
@@ -237,6 +477,129 @@
 
     <!-- Bootstrap 5.3.3 JS Bundle -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
+    
+    <script>
+        // Format file size
+        function formatFileSize(bytes) {
+            if (bytes === 0) return '0 Bytes';
+            const k = 1024;
+            const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+            const i = Math.floor(Math.log(bytes) / Math.log(k));
+            return Math.round(bytes / Math.pow(k, i) * 100) / 100 + ' ' + sizes[i];
+        }
+
+        // Get file icon
+        function getFileIcon(fileName) {
+            const ext = fileName.split('.').pop().toLowerCase();
+            if (['jpg', 'jpeg', 'png', 'gif'].includes(ext)) {
+                return '<i class="bi bi-file-image file-icon"></i>';
+            } else if (ext === 'pdf') {
+                return '<i class="bi bi-file-pdf file-icon text-danger"></i>';
+            } else if (['doc', 'docx'].includes(ext)) {
+                return '<i class="bi bi-file-word file-icon text-primary"></i>';
+            }
+            return '<i class="bi bi-file-earmark file-icon"></i>';
+        }
+
+        // Mapping type ke ID yang benar
+        const typeMapping = {
+            'ktp': { fileList: 'fileListKtp', filePreview: 'filePreviewKtp', fileInput: 'fileKtp' },
+            'kk': { fileList: 'fileListKk', filePreview: 'filePreviewKk', fileInput: 'fileKk' },
+            'npwp': { fileList: 'fileListNpwp', filePreview: 'filePreviewNpwp', fileInput: 'fileNpwp' },
+            'foto': { fileList: 'fileListFoto', filePreview: 'filePreviewFoto', fileInput: 'fileFoto' },
+            'slip_gaji': { fileList: 'fileListSlipGaji', filePreview: 'filePreviewSlipGaji', fileInput: 'fileSlipGaji' },
+            'lainnya': { fileList: 'fileListLainnya', filePreview: 'filePreviewLainnya', fileInput: 'fileLainnya' }
+        };
+
+        // Handle file select untuk setiap jenis dokumen
+        function handleFileSelect(files, type) {
+            const mapping = typeMapping[type];
+            if (!mapping) return;
+            
+            const fileList = document.getElementById(mapping.fileList);
+            const filePreview = document.getElementById(mapping.filePreview);
+            if (!fileList || !filePreview) return;
+            
+            fileList.innerHTML = '';
+            
+            if (files.length > 0) {
+                const file = files[0];
+                const fileItem = document.createElement('div');
+                fileItem.className = 'file-item';
+                fileItem.innerHTML = `
+                    <div class="file-info">
+                        ${getFileIcon(file.name)}
+                        <div>
+                            <div class="file-name">${file.name}</div>
+                            <div class="file-size">${formatFileSize(file.size)}</div>
+                        </div>
+                    </div>
+                    <button type="button" class="btn-remove-file" onclick="removeFile('${type}')">
+                        <i class="bi bi-x-circle"></i>
+                    </button>
+                `;
+                fileList.appendChild(fileItem);
+                filePreview.classList.add('show');
+            } else {
+                filePreview.classList.remove('show');
+            }
+        }
+
+        // Remove file berdasarkan jenis
+        function removeFile(type) {
+            const mapping = typeMapping[type];
+            if (!mapping) return;
+            
+            const fileInput = document.getElementById(mapping.fileInput);
+            const filePreview = document.getElementById(mapping.filePreview);
+            if (fileInput && filePreview) {
+                fileInput.value = '';
+                filePreview.classList.remove('show');
+                const fileList = document.getElementById(mapping.fileList);
+                if (fileList) fileList.innerHTML = '';
+            }
+        }
+
+        // Drag and drop handlers
+        function handleDragOver(e) {
+            e.preventDefault();
+            e.stopPropagation();
+            e.currentTarget.classList.add('dragover');
+        }
+
+        function handleDragLeave(e) {
+            e.preventDefault();
+            e.stopPropagation();
+            e.currentTarget.classList.remove('dragover');
+        }
+
+        function handleDrop(e, type) {
+            e.preventDefault();
+            e.stopPropagation();
+            e.currentTarget.classList.remove('dragover');
+            
+            const files = e.dataTransfer.files;
+            if (files.length > 0) {
+                const mapping = typeMapping[type];
+                if (mapping) {
+                    const fileInput = document.getElementById(mapping.fileInput);
+                    if (fileInput) {
+                        fileInput.files = files;
+                        handleFileSelect(files, type);
+                    }
+                }
+            }
+        }
+
+        // Reset form
+        function resetForm() {
+            document.getElementById('formAddNasabah').reset();
+            // Reset semua preview file
+            Object.keys(typeMapping).forEach(type => {
+                removeFile(type);
+            });
+        }
+    </script>
 </body>
 </html>
 
