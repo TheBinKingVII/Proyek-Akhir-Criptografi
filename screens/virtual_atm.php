@@ -1,3 +1,26 @@
+<?php
+session_start();
+require_once '../logic/session.php';
+require_once '../logic/db.php';
+// Wajib login
+if (!is_logged_in()) {
+    header('Location: login.php');
+    exit;
+}
+// Hanya tampil jika user sudah daftar sebagai nasabah
+$hasNasabah = false;
+if ($stmt = $mysqli->prepare('SELECT id FROM nasabah WHERE created_by = ? LIMIT 1')) {
+    $stmt->bind_param('i', $_SESSION['user']['id']);
+    $stmt->execute();
+    $stmt->store_result();
+    $hasNasabah = $stmt->num_rows > 0;
+    $stmt->close();
+}
+if (!$hasNasabah) {
+    header('Location: add_nasabah.php');
+    exit;
+}
+?>
 <!DOCTYPE html>
 <html lang="id">
 <head>

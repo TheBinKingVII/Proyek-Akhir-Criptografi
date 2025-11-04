@@ -53,11 +53,23 @@ if (isset($_SESSION['user']['id'])) {
                     Pelaporan
                 </a>
             </li>
-            <?php if ($hasNasabah): ?>
+            <?php 
+            // Cek apakah sudah download virtual identity
+            $hasIdentity = false;
+            if ($hasNasabah && isset($_SESSION['user']['id'])) {
+                if ($stmt = $mysqli->prepare('SELECT id FROM identity_card WHERE user_id = ? LIMIT 1')) {
+                    $stmt->bind_param('i', $_SESSION['user']['id']);
+                    $stmt->execute();
+                    $stmt->store_result();
+                    $hasIdentity = $stmt->num_rows > 0;
+                    $stmt->close();
+                }
+            }
+            if ($hasNasabah && !$hasIdentity): ?>
                 <li class="nav-item mb-2">
-                    <a class="nav-link menu-item <?php echo ($current_page == 'virtual_atm.php') ? 'active' : ''; ?>" href="virtual_atm.php">
-                        <i class="bi bi-atm me-2"></i>
-                        Virtual ATM
+                    <a class="nav-link menu-item <?php echo ($current_page == 'virtual_identity.php') ? 'active' : ''; ?>" href="virtual_identity.php">
+                        <i class="bi bi-person-vcard me-2"></i>
+                        Virtual Identity
                     </a>
                 </li>
             <?php endif; ?>
