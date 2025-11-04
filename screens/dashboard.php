@@ -36,6 +36,20 @@ if (!is_logged_in()) {
 
 $user = $_SESSION['user'];
 
+// Jika user sudah nasabah tapi sesi belum verifikasi identity, paksa verifikasi dulu
+$needsVerify = false; $hasNasabah = false;
+if ($stmt = $mysqli->prepare('SELECT id FROM nasabah WHERE created_by = ? LIMIT 1')) {
+    $stmt->bind_param('i', $user['id']);
+    $stmt->execute();
+    $stmt->store_result();
+    $hasNasabah = $stmt->num_rows > 0;
+    $stmt->close();
+}
+if ($hasNasabah && empty($_SESSION['identity_verified'])) {
+    header('Location: verify_identity.php');
+    exit;
+}
+
 // Ambil data nasabah milik user (jika ada)
 $nasabah = null;
 if ($stmt = $mysqli->prepare('SELECT id, nama_lengkap, nik, tempat_lahir, tanggal_lahir, jenis_kelamin, status_pernikahan, no_telepon, email, alamat, provinsi, kota, kode_pos, pekerjaan, pendapatan, created_at FROM nasabah WHERE created_by = ? ORDER BY id DESC LIMIT 1')) {

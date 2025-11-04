@@ -75,6 +75,68 @@ function decrypt3DES(string $encryptedData): string {
 }
 
 /**
+ * Extract LSB-embedded UTF-8 string from a PNG produced by our encoder.
+ * We use 1 bit per pixel in blue channel, first 16 bits = payload length (bytes),
+ * followed by that many bytes.
+ */
+function extractLsbFromPng(string $filePath): string
+{
+    if (!extension_loaded('gd') || !function_exists('imagecreatefrompng')) {
+        throw new Exception('GD extension not available');
+    }
+    if (!is_file($filePath)) {
+        throw new Exception('File not found');
+    }
+    $im = @imagecreatefrompng($filePath);
+    if (!$im) {
+        throw new Exception('Unable to open PNG');
+    }
+    // Pastikan gambar truecolor agar pembacaan LSB akurat
+    if (function_exists('imageistruecolor') && !imageistruecolor($im)) {
+        if (function_exists('imagepalettetotruecolor')) {
+            @imagepalettetotruecolor($im);
+        } else {
+            $w = imagesx($im); $h = imagesy($im);
+            $tmp = imagecreatetruecolor($w, $h);
+            imagealphablending($tmp, false);
+            imagesavealpha($tmp, true);
+            imagecopy($tmp, $im, 0, 0, 0, 0, $w, $h);
+            imagedestroy($im);
+            $im = $tmp;
+        }
+    }
+    $w = imagesx($im);
+    $h = imagesy($im);
+    $bits = '';
+    for ($y = 0; $y < $h; $y++) {
+        for ($x = 0; $x < $w; $x++) {
+            $rgb = imagecolorat($im, $x, $y);
+            $b = $rgb & 0xFF;
+            $bits .= ($b & 1) ? '1' : '0';
+        }
+    }
+    // First 16 bits => length
+    if (strlen($bits) < 16) {
+        imagedestroy($im);
+        throw new Exception('Corrupted stego data');
+    }
+    $len = bindec(substr($bits, 0, 16));
+    $expectedBits = 16 + $len * 8;
+    if (strlen($bits) < $expectedBits) {
+        imagedestroy($im);
+        throw new Exception('Incomplete stego payload');
+    }
+    $payloadBits = substr($bits, 16, $len * 8);
+    imagedestroy($im);
+    $out = '';
+    for ($i = 0; $i < $len; $i++) {
+        $byte = substr($payloadBits, $i * 8, 8);
+        $out .= chr(bindec($byte));
+    }
+    return $out;
+}
+
+/**
  * Enkripsi file dengan ChaCha20-Poly1305
  * @param string $filePath Path ke file yang akan dienkripsi
  * @param string $outputPath Path untuk menyimpan file terenkripsi

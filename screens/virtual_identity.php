@@ -24,6 +24,11 @@ if ($stmt = $mysqli->prepare('SELECT id FROM identity_card WHERE user_id = ? LIM
     $already = $stmt->num_rows > 0;
     $stmt->close();
 }
+
+// Siapkan data pratinjau
+$username = $_SESSION['user']['username'] ?? '';
+$argonHash = $username !== '' ? password_hash($username, PASSWORD_ARGON2ID) : '';
+$assetUrl = '../assets/' . rawurlencode('Khator_id - Edited.png');
 ?>
 <!DOCTYPE html>
 <html lang="id">
@@ -42,19 +47,42 @@ if ($stmt = $mysqli->prepare('SELECT id FROM identity_card WHERE user_id = ? LIM
 <body>
     <?php include '../component/sidebar.php'; ?>
     <main class="main-content">
-        <div class="row">
-            <div class="col-md-8">
+        <div class="row g-4 align-items-start">
+            <div class="col-lg-6">
                 <div class="card card-vi">
                     <div class="card-header">
-                        <h5 class="mb-0"><i class="bi bi-person-vcard-fill me-2"></i>Virtual Identity</h5>
+                        <h5 class="mb-0"><i class="bi bi-image me-2"></i>Pratinjau Kartu</h5>
+                    </div>
+                    <div class="card-body text-center">
+                        <img src="<?= $assetUrl ?>" alt="Khator Virtual ID" class="img-fluid rounded shadow-sm" style="max-height:420px; object-fit:contain;">
+                        <div class="form-text mt-2">Gambar dasar yang akan disisipi data.</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-6">
+                <div class="card card-vi">
+                    <div class="card-header">
+                        <h5 class="mb-0"><i class="bi bi-shield-lock me-2"></i>Teks yang Akan Disisipkan</h5>
                     </div>
                     <div class="card-body">
-                        <p class="text-muted">Sistem akan menyisipkan hash Argon2id dari username Anda ke dalam gambar kartu identitas Khator Bank menggunakan teknik steganografi (LSB), lalu disediakan untuk diunduh satu kali.</p>
+                        <p class="text-muted">Sistem akan menyisipkan <strong>hash Argon2id</strong> dari username Anda ke dalam gambar menggunakan teknik steganografi (LSB). Unduhan hanya dapat dilakukan <strong>sekali</strong> per akun.</p>
+                        <div class="mb-3">
+                            <label class="form-label">Username</label>
+                            <input type="text" class="form-control" value="<?= htmlspecialchars($username) ?>" readonly>
+                            <div class="form-text">Username diambil dari akun yang sedang login.</div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Hash (pratinjau)</label>
+                            <textarea class="form-control" rows="4" readonly><?= htmlspecialchars($argonHash) ?></textarea>
+                            <div class="form-text">Ini adalah data yang akan disisipkan ke dalam gambar.</div>
+                        </div>
                         <?php if ($already): ?>
-                            <div class="alert alert-info"><i class="bi bi-info-circle me-2"></i>Anda sudah mengunduh Virtual Identity. Unduhan hanya tersedia sekali per akun.</div>
+                            <div class="alert alert-info"><i class="bi bi-info-circle me-2"></i>Anda sudah mengunduh Virtual Identity. Tidak dapat mengunduh ulang.</div>
                             <a href="dashboard.php" class="btn btn-outline-primary"><i class="bi bi-arrow-left me-2"></i>Kembali ke Dashboard</a>
                         <?php else: ?>
-                            <a href="../logic/identity_download.php" class="btn btn-primary text-white"><i class="bi bi-download me-2"></i>Generate & Unduh</a>
+                            <a href="../logic/identity_download.php" class="btn btn-primary text-white">
+                                <i class="bi bi-download me-2"></i>Generate & Unduh Virtual Identity
+                            </a>
                         <?php endif; ?>
                     </div>
                 </div>
