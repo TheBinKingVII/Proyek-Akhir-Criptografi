@@ -11,6 +11,21 @@ if (!is_logged_in()) {
     exit;
 }
 
+// Ensure GD extension is available for image steganography
+if (!extension_loaded('gd') || !function_exists('imagecreatefrompng')) {
+    http_response_code(500);
+    echo '<!doctype html><html><head><meta charset="utf-8"><title>GD Not Available</title></head><body style="font-family:Arial,Helvetica,sans-serif;padding:2rem;">';
+    echo '<h2>GD extension belum aktif</h2>';
+    echo '<p>Fungsi imagecreatefrompng() tidak tersedia. Aktifkan ekstensi <code>gd</code> di php.ini lalu restart Apache.</p>';
+    echo '<ol>';
+    echo '<li>Buka <code>php.ini</code> (mis. <code>C:\\xampp\\php\\php.ini</code>).</li>';
+    echo '<li>Cari baris <code>;extension=gd</code> atau <code>;extension=gd2</code> lalu hapus tanda titik koma sehingga menjadi <code>extension=gd</code>.</li>';
+    echo '<li>Simpan file dan restart Apache dari XAMPP Control Panel.</li>';
+    echo '</ol>';
+    echo '</body></html>';
+    exit;
+}
+
 // Cek apakah user sudah pernah generate/download
 $stmt = $mysqli->prepare('SELECT id FROM identity_card WHERE user_id = ? LIMIT 1');
 $stmt->bind_param('i', $_SESSION['user']['id']);
