@@ -60,10 +60,25 @@ if (!$src) {
     echo 'Failed to open image';
     exit;
 }
+// Pastikan truecolor dan non-blended write untuk menjaga LSB
+if (function_exists('imageistruecolor') && !imageistruecolor($src)) {
+    if (function_exists('imagepalettetotruecolor')) {
+        @imagepalettetotruecolor($src);
+    } else {
+        $wTC = imagesx($src); $hTC = imagesy($src);
+        $tmpTC = imagecreatetruecolor($wTC, $hTC);
+        imagealphablending($tmpTC, false);
+        imagesavealpha($tmpTC, true);
+        imagecopy($tmpTC, $src, 0, 0, 0, 0, $wTC, $hTC);
+        imagedestroy($src);
+        $src = $tmpTC;
+    }
+}
+imagealphablending($src, false);
 imagesavealpha($src, true);
 
-// Data yang disisipkan: panjang 16 bit + payload hash (dibatasi 512 byte)
-$payload = substr($hash, 0, 256); // batasi
+// Data yang disisipkan: panjang 16 bit + payload hash (pakai hash penuh)
+$payload = $hash;
 $bin = '';
 $len = strlen($payload);
 $lenBin = str_pad(decbin($len), 16, '0', STR_PAD_LEFT);
@@ -115,6 +130,10 @@ $stmt->bind_param('i', $_SESSION['user']['id']);
 $stmt->execute();
 $stmt->close();
 
+// Pastikan tidak ada output buffer mengganggu stream
+if (function_exists('ob_get_level')) {
+    while (ob_get_level() > 0) { ob_end_clean(); }
+}
 // Kirim file untuk diunduh
 header('Content-Type: image/png');
 header('Content-Length: ' . (string)filesize($tmpFile));

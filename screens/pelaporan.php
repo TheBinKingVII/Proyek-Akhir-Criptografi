@@ -1,6 +1,21 @@
 <?php
-if (session_status() !== PHP_SESSION_ACTIVE) {
-    session_start();
+if (session_status() !== PHP_SESSION_ACTIVE) { session_start(); }
+require_once '../logic/session.php';
+require_once '../logic/db.php';
+if (!is_logged_in()) { header('Location: login.php'); exit; }
+
+// Jika user sudah nasabah, wajib verifikasi identity sebelum akses
+$hasNasabah = false;
+if ($stmt = $mysqli->prepare('SELECT id FROM nasabah WHERE created_by = ? LIMIT 1')) {
+    $stmt->bind_param('i', $_SESSION['user']['id']);
+    $stmt->execute();
+    $stmt->store_result();
+    $hasNasabah = $stmt->num_rows > 0;
+    $stmt->close();
+}
+if ($hasNasabah && empty($_SESSION['identity_verified'])) {
+    header('Location: verify_identity.php');
+    exit;
 }
 ?>
 <!DOCTYPE html>

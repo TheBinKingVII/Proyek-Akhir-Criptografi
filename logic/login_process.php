@@ -57,8 +57,37 @@ $_SESSION['user'] = [
     'full_name' => $user['full_name'],
     'role' => $user['role'],
 ];
+// Reset verification flag each login
+unset($_SESSION['identity_verified']);
 
-header('Location: ../screens/dashboard.php');
+// Determine next step: if user is nasabah -> require identity verification; else go to onboarding
+$isNasabah = false; $hasIdentity = false;
+if ($chk = $mysqli->prepare('SELECT id FROM nasabah WHERE created_by = ? LIMIT 1')) {
+    $chk->bind_param('i', $_SESSION['user']['id']);
+    $chk->execute();
+    $chk->store_result();
+    $isNasabah = $chk->num_rows > 0;
+    $chk->close();
+}
+if ($isNasabah) {
+    if ($c2 = $mysqli->prepare('SELECT id FROM identity_card WHERE user_id = ? LIMIT 1')) {
+        $c2->bind_param('i', $_SESSION['user']['id']);
+        $c2->execute();
+        $c2->store_result();
+        $hasIdentity = $c2->num_rows > 0;
+        $c2->close();
+    }
+    if (!$hasIdentity) {
+        header('Location: ../screens/virtual_identity.php');
+        exit;
+    }
+    // must verify each login
+    header('Location: ../screens/verify_identity.php');
+    exit;
+}
+
+// Not yet a nasabah -> go to onboarding
+header('Location: ../screens/add_nasabah.php');
 exit;
 
 
