@@ -303,6 +303,63 @@ if ($stmt = $mysqli->prepare('SELECT id, nama_lengkap, nik, tempat_lahir, tangga
                 </div>
             </div>
         </div>
+        
+        <?php if (!empty($nasabah) && !empty($nasabah['id'])): ?>
+        <div class="row mt-4">
+            <div class="col-md-12">
+                <div class="card dashboard-card">
+                    <div class="card-header">
+                        <h5 class="mb-0"><i class="bi bi-folder-symlink-fill me-2"></i>Dokumen Saya</h5>
+                    </div>
+                    <div class="card-body p-0">
+                        <?php
+                        $docs = [];
+                        if ($stmt = $mysqli->prepare('SELECT id, jenis, file_name, file_size, mime_type, created_at FROM dokumen WHERE nasabah_id = ? ORDER BY id DESC')) {
+                            $stmt->bind_param('i', $nasabah['id']);
+                            $stmt->execute();
+                            $res = $stmt->get_result();
+                            while ($row = $res->fetch_assoc()) { $docs[] = $row; }
+                            $stmt->close();
+                        }
+                        ?>
+                        <div class="table-responsive">
+                            <table class="table mb-0">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th class="px-3">Jenis</th>
+                                        <th>Nama File</th>
+                                        <th>Ukuran</th>
+                                        <th>Tanggal</th>
+                                        <th class="text-end pe-3">Aksi</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                <?php if (empty($docs)): ?>
+                                    <tr><td colspan="5" class="text-center py-4 text-muted">Belum ada dokumen</td></tr>
+                                <?php else: foreach ($docs as $d): ?>
+                                    <tr>
+                                        <td class="px-3 text-uppercase fw-semibold"><?php echo htmlspecialchars($d['jenis']); ?></td>
+                                        <td><?php echo htmlspecialchars($d['file_name']); ?></td>
+                                        <td><?php echo number_format((int)$d['file_size'] / 1024, 2); ?> KB</td>
+                                        <td><?php echo htmlspecialchars(date('d M Y H:i', strtotime($d['created_at']))); ?></td>
+                                        <td class="text-end pe-3">
+                                            <a class="btn btn-sm btn-outline-primary me-2" target="_blank" href="../logic/download_document.php?id=<?php echo (int)$d['id']; ?>&mode=inline">
+                                                <i class="bi bi-eye me-1"></i>Lihat
+                                            </a>
+                                            <a class="btn btn-sm btn-primary text-white" href="../logic/download_document.php?id=<?php echo (int)$d['id']; ?>&mode=attachment">
+                                                <i class="bi bi-download me-1"></i>Unduh
+                                            </a>
+                                        </td>
+                                    </tr>
+                                <?php endforeach; endif; ?>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <?php endif; ?>
     </main>
 
     <!-- Bootstrap 5.3.3 JS Bundle -->
