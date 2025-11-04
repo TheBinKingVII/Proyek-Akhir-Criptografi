@@ -74,6 +74,80 @@ function decrypt3DES(string $encryptedData): string {
     return substr($decrypted, 0, -$pad);
 }
 
+// ================= Super Encryption: Caesar + RC4 =================
+
+/**
+ * Simple RC4 stream cipher implementation (for legacy/academic purposes).
+ * Returns raw binary.
+ */
+function rc4(string $key, string $data): string {
+    $s = range(0, 255);
+    $j = 0;
+    $keyLength = strlen($key);
+    for ($i = 0; $i < 256; $i++) {
+        $j = ($j + $s[$i] + ord($key[$i % $keyLength])) % 256;
+        $tmp = $s[$i];
+        $s[$i] = $s[$j];
+        $s[$j] = $tmp;
+    }
+    $i = 0; $j = 0; $res = '';
+    $len = strlen($data);
+    for ($n = 0; $n < $len; $n++) {
+        $i = ($i + 1) % 256;
+        $j = ($j + $s[$i]) % 256;
+        $tmp = $s[$i];
+        $s[$i] = $s[$j];
+        $s[$j] = $tmp;
+        $k = $s[($s[$i] + $s[$j]) % 256];
+        $res .= chr(ord($data[$n]) ^ $k);
+    }
+    return $res;
+}
+
+/**
+ * Caesar byte-shift across full 0..255 range.
+ */
+function caesarShiftBytes(string $data, int $shift): string {
+    $shift = $shift % 256; if ($shift < 0) { $shift += 256; }
+    $out = '';
+    $len = strlen($data);
+    for ($i = 0; $i < $len; $i++) {
+        $out .= chr((ord($data[$i]) + $shift) % 256);
+    }
+    return $out;
+}
+
+/**
+ * Derive a small integer shift from a key (stable): crc32(key) mod 256
+ */
+function deriveCaesarShift(string $key): int {
+    return (int)(crc32($key) % 256);
+}
+
+/**
+ * Encrypt text via Caesar(byte) then RC4. Base64-encode result for storage.
+ */
+function encryptSuperCaesarRc4(string $plaintext, string $key): string {
+    if ($plaintext === '') { return ''; }
+    $shift = deriveCaesarShift($key);
+    $afterCaesar = caesarShiftBytes($plaintext, $shift);
+    $afterRc4 = rc4($key, $afterCaesar);
+    return base64_encode($afterRc4);
+}
+
+/**
+ * Decrypt Base64(super-encrypted) back to plaintext.
+ */
+function decryptSuperCaesarRc4(string $cipherB64, string $key): string {
+    if ($cipherB64 === '') { return ''; }
+    $raw = base64_decode($cipherB64, true);
+    if ($raw === false) { throw new Exception('Invalid base64 for super cipher'); }
+    $afterRc4 = rc4($key, $raw);
+    $shift = deriveCaesarShift($key);
+    // reverse Caesar: shift by (256 - shift)
+    return caesarShiftBytes($afterRc4, 256 - $shift);
+}
+
 /**
  * Extract LSB-embedded UTF-8 string from a PNG produced by our encoder.
  * We use 1 bit per pixel in blue channel, first 16 bits = payload length (bytes),

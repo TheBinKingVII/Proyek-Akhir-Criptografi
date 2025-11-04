@@ -175,11 +175,12 @@ try {
         
         // Get file extension
         $ext = pathinfo($file['name'], PATHINFO_EXTENSION);
-        
-        // Rename file: id_nasabah_jenis_dokumen
-        $newFileName = $nasabah_id . '_' . $type . '.' . $ext;
-        $tempPath = $uploadDir . 'temp_' . $newFileName;
-        $encryptedPath = $uploadDir . $newFileName;
+
+        // Rename file terenkripsi: id_nasabah_jenis.ext.chacha
+        $encryptedName = $nasabah_id . '_' . $type . ($ext ? ('.' . $ext) : '') . '.chacha';
+        $tempName = 'temp_' . $nasabah_id . '_' . $type . ($ext ? ('.' . $ext) : '');
+        $tempPath = $uploadDir . $tempName;
+        $encryptedPath = $uploadDir . $encryptedName;
         
         // Move uploaded file to temp location
         if (!move_uploaded_file($file['tmp_name'], $tempPath)) {
@@ -201,7 +202,7 @@ try {
             throw new Exception('Prepare dokumen failed: ' . $mysqli->error);
         }
         
-        $filePath = 'upload/dokumen/' . $newFileName;
+        $filePath = 'upload/dokumen/' . $encryptedName;
         $originalFileName = $file['name'];
         $fileSize = $file['size'];
         
