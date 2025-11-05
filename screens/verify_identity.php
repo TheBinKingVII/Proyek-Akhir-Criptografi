@@ -32,7 +32,7 @@ if (!$hasNasabah) { header('Location: add_nasabah.php'); exit; }
     <style>
         body { background-color: #f8f9fa; }
         .main-content { margin-left: 250px; padding: 30px; min-height: 100vh; }
-        .card-vi .card-header { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; }
+        .card-vi .card-header { background: #667eea; color: white; }
         .upload-area { border: 2px dashed #667eea; border-radius: 10px; padding: 24px; text-align:center; background:#f8f9ff }
     </style>
 </head>
