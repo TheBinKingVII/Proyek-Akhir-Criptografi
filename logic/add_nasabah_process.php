@@ -7,13 +7,13 @@ require 'session.php';
 require 'db.php';
 require 'encryption.php';
 
-// Only accept POST
+
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     header('Location: ../screens/add_nasabah.php');
     exit;
 }
 
-// Check if user is logged in
+
 if (!is_logged_in()) {
     $_SESSION['error'] = 'Anda harus login terlebih dahulu.';
     header('Location: ../screens/login.php');
@@ -22,7 +22,7 @@ if (!is_logged_in()) {
 
 $user_id = $_SESSION['user']['id'];
 
-// Get form data
+
 $nama_lengkap = trim($_POST['nama_lengkap'] ?? '');
 $nik = trim($_POST['nik'] ?? '');
 $tempat_lahir = trim($_POST['tempat_lahir'] ?? '');
@@ -40,7 +40,7 @@ $pendapatan = $_POST['pendapatan'] ?? '';
 
 $errors = [];
 
-// Validation
+
 if (empty($nama_lengkap)) $errors[] = 'Nama lengkap wajib diisi.';
 if (strlen($nama_lengkap) > 100) $errors[] = 'Nama lengkap maksimal 100 karakter.';
 if (empty($nik) || strlen($nik) !== 16) $errors[] = 'NIK harus 16 digit.';
@@ -63,7 +63,7 @@ if (empty($pekerjaan)) $errors[] = 'Pekerjaan wajib diisi.';
 if (strlen($pekerjaan) > 60) $errors[] = 'Pekerjaan maksimal 60 karakter.';
 if (empty($pendapatan)) $errors[] = 'Pendapatan wajib diisi.';
 
-// Check if NIK already exists (compare with encrypted value for deterministic 3DES-IV)
+
 if (empty($errors)) {
     try {
         $nik_enc_check = encrypt3DES($nik);
@@ -84,7 +84,7 @@ if (empty($errors)) {
     }
 }
 
-// Validate uploaded files
+
 $fileTypes = ['ktp', 'kk', 'npwp', 'foto', 'slip_gaji', 'lainnya'];
 $requiredFiles = ['ktp', 'kk', 'npwp', 'foto', 'slip_gaji'];
 
@@ -101,11 +101,11 @@ if (!empty($errors)) {
     exit;
 }
 
-// Start transaction
+
 $mysqli->begin_transaction();
 
 try {
-    // Encrypt sensitive data with 3DES
+    
     $nama_lengkap_enc = encrypt3DES($nama_lengkap);
     $nik_enc = encrypt3DES($nik);
     $tempat_lahir_enc = encrypt3DES($tempat_lahir);
@@ -116,7 +116,7 @@ try {
     $kota_enc = encrypt3DES($kota);
     $pekerjaan_enc = encrypt3DES($pekerjaan);
     
-    // Insert nasabah data (encrypted)
+    
     $stmt = $mysqli->prepare('INSERT INTO nasabah (nama_lengkap, nik, tempat_lahir, tanggal_lahir, jenis_kelamin, status_pernikahan, no_telepon, email, alamat, provinsi, kota, kode_pos, pekerjaan, pendapatan, created_by) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)');
     
     if (!$stmt) {
@@ -148,29 +148,29 @@ try {
     $nasabah_id = $mysqli->insert_id;
     $stmt->close();
     
-    // Create upload directory if not exists
+    
     $uploadDir = '../upload/dokumen/';
     if (!is_dir($uploadDir)) {
         mkdir($uploadDir, 0755, true);
     }
     
-    // Process uploaded files
+    
     foreach ($fileTypes as $type) {
         $inputName = 'file_' . $type;
         
-        // Skip if file not uploaded (optional files)
+        
         if (!isset($_FILES[$inputName]) || $_FILES[$inputName]['error'] !== UPLOAD_ERR_OK) {
             continue;
         }
         
         $file = $_FILES[$inputName];
         
-        // Validate file size (5MB max)
+        
         if ($file['size'] > 5 * 1024 * 1024) {
             throw new Exception('File ' . $type . ' terlalu besar (max 5MB).');
         }
         
-        // Validate file type
+        
         $allowedTypes = ['application/pdf', 'image/jpeg', 'image/jpg', 'image/png'];
         if ($type === 'foto') {
             $allowedTypes = ['image/jpeg', 'image/jpg', 'image/png'];
@@ -187,30 +187,30 @@ try {
             throw new Exception('Format file ' . $type . ' tidak didukung.');
         }
         
-        // Get file extension
+        
         $ext = pathinfo($file['name'], PATHINFO_EXTENSION);
 
-        // Rename file terenkripsi: id_nasabah_jenis.ext.chacha
+        
         $encryptedName = $nasabah_id . '_' . $type . ($ext ? ('.' . $ext) : '') . '.chacha';
         $tempName = 'temp_' . $nasabah_id . '_' . $type . ($ext ? ('.' . $ext) : '');
         $tempPath = $uploadDir . $tempName;
         $encryptedPath = $uploadDir . $encryptedName;
         
-        // Move uploaded file to temp location
+        
         if (!move_uploaded_file($file['tmp_name'], $tempPath)) {
             throw new Exception('Gagal menyimpan file ' . $type);
         }
         
-        // Encrypt file with ChaCha20
+        
         if (!encryptFileChaCha20($tempPath, $encryptedPath)) {
             unlink($tempPath);
             throw new Exception('Gagal mengenkripsi file ' . $type);
         }
         
-        // Remove temp file
+        
         unlink($tempPath);
         
-        // Insert dokumen record
+        
         $stmt = $mysqli->prepare('INSERT INTO dokumen (nasabah_id, jenis, file_name, file_path, mime_type, file_size, uploaded_by) VALUES (?, ?, ?, ?, ?, ?, ?)');
         if (!$stmt) {
             throw new Exception('Prepare dokumen failed: ' . $mysqli->error);
@@ -238,7 +238,7 @@ try {
         $stmt->close();
     }
     
-    // Commit transaction
+    
     $mysqli->commit();
     
     $_SESSION['add_nasabah_success'] = 'Data nasabah berhasil disimpan.';
@@ -246,7 +246,7 @@ try {
     exit;
     
 } catch (Exception $e) {
-    // Rollback transaction
+    
     $mysqli->rollback();
     
     $_SESSION['add_nasabah_errors'] = ['Terjadi kesalahan: ' . $e->getMessage()];

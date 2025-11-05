@@ -4,13 +4,13 @@ require_once '../logic/session.php';
 require_once '../logic/db.php';
 if (!is_logged_in()) { header('Location: login.php'); exit; }
 
-// Jika sudah verifikasi dan tidak ada info yang perlu ditampilkan, langsung ke dashboard
+
 if (!empty($_SESSION['identity_verified']) && empty($_SESSION['vi_debug'])) {
     header('Location: dashboard.php');
     exit;
 }
 
-// Pastikan user adalah nasabah
+
 $hasNasabah = false;
 if ($stmt = $mysqli->prepare('SELECT id FROM nasabah WHERE created_by = ? LIMIT 1')) {
     $stmt->bind_param('i', $_SESSION['user']['id']);

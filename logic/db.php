@@ -1,6 +1,6 @@
 <?php
-// Database connection using mysqli (MySQL)
-// Adjust credentials if needed for your environment
+
+
 
 declare(strict_types=1);
 
@@ -18,7 +18,7 @@ if (!$mysqli->real_connect($DB_HOST, $DB_USER, $DB_PASS, $DB_NAME)) {
     exit;
 }
 
-// Ensure utf8mb4
+
 $mysqli->set_charset('utf8mb4');
 
 

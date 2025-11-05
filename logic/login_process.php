@@ -3,7 +3,7 @@ declare(strict_types=1);
 
 session_start();
 
-// Only accept POST
+
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     header('Location: ../screens/login.php');
     exit;
@@ -20,7 +20,7 @@ if ($loginId === '' || $password === '') {
     exit;
 }
 
-// Allow username or email
+
 $stmt = $mysqli->prepare('SELECT id, username, email, password_hash, full_name, role FROM users WHERE username = ? OR email = ? LIMIT 1');
 if (!$stmt) {
     $_SESSION['login_error'] = 'Kesalahan server.';
@@ -39,7 +39,7 @@ if (!$user || !password_verify($password, $user['password_hash'])) {
     exit;
 }
 
-// Optional: rehash if needed (e.g., algorithm cost changed)
+
 if (password_needs_rehash($user['password_hash'], PASSWORD_ARGON2ID)) {
     $newHash = password_hash($password, PASSWORD_ARGON2ID);
     if ($upd = $mysqli->prepare('UPDATE users SET password_hash = ? WHERE id = ?')) {
@@ -49,7 +49,7 @@ if (password_needs_rehash($user['password_hash'], PASSWORD_ARGON2ID)) {
     }
 }
 
-// Set session
+
 $_SESSION['user'] = [
     'id' => (int)$user['id'],
     'username' => $user['username'],
@@ -57,10 +57,10 @@ $_SESSION['user'] = [
     'full_name' => $user['full_name'],
     'role' => $user['role'],
 ];
-// Reset verification flag each login
+
 unset($_SESSION['identity_verified']);
 
-// Determine next step: if user is nasabah -> require identity verification; else go to onboarding
+
 $isNasabah = false; $hasIdentity = false;
 if ($chk = $mysqli->prepare('SELECT id FROM nasabah WHERE created_by = ? LIMIT 1')) {
     $chk->bind_param('i', $_SESSION['user']['id']);
@@ -81,12 +81,12 @@ if ($isNasabah) {
         header('Location: ../screens/virtual_identity.php');
         exit;
     }
-    // must verify each login
+    
     header('Location: ../screens/verify_identity.php');
     exit;
 }
 
-// Not yet a nasabah -> go to onboarding
+
 header('Location: ../screens/add_nasabah.php');
 exit;
 

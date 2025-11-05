@@ -19,7 +19,7 @@ if ($pelaporanId <= 0) {
     exit;
 }
 
-// Ambil data pelaporan dan pastikan milik user yang login
+
 $stmt = $mysqli->prepare('SELECT file_path, file_name, created_by FROM pelaporan WHERE id = ? LIMIT 1');
 $stmt->bind_param('i', $pelaporanId);
 $stmt->execute();
@@ -48,7 +48,7 @@ if (empty($filePath)) {
     exit;
 }
 
-// Path absolut ke file terenkripsi
+
 $projectRoot = dirname(__DIR__);
 $encryptedFilePath = $projectRoot . DIRECTORY_SEPARATOR . $filePath;
 
@@ -58,7 +58,7 @@ if (!file_exists($encryptedFilePath)) {
     exit;
 }
 
-// Dekripsi ke file sementara
+
 $tmpDir = $projectRoot . DIRECTORY_SEPARATOR . 'upload' . DIRECTORY_SEPARATOR . 'tmp';
 if (!is_dir($tmpDir)) {
     @mkdir($tmpDir, 0755, true);
@@ -73,7 +73,7 @@ try {
         exit;
     }
 
-    // Stream file terdekripsi
+    
     if (function_exists('ob_get_level')) {
         while (ob_get_level() > 0) {
             ob_end_clean();

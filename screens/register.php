@@ -54,7 +54,7 @@
                     </div>
                     <div class="card-body p-4">
                         <?php
-                        // Tampilkan pesan error jika ada
+                        
                         if (isset($_SESSION['register_errors']) && !empty($_SESSION['register_errors'])) {
                             echo '<div class="alert alert-danger" role="alert">';
                             echo '<i class="bi bi-exclamation-triangle-fill me-2"></i>';
@@ -67,7 +67,7 @@
                             unset($_SESSION['register_errors']);
                         }
                         
-                        // Tampilkan pesan sukses jika ada
+                        
                         if (isset($_SESSION['register_success'])) {
                             echo '<div class="alert alert-success" role="alert">';
                             echo '<i class="bi bi-check-circle-fill me-2"></i>';
@@ -76,7 +76,7 @@
                             unset($_SESSION['register_success']);
                         }
                         
-                        // Ambil data yang sudah diisi sebelumnya
+                        
                         $saved_username = isset($_SESSION['register_data']['username']) ? htmlspecialchars($_SESSION['register_data']['username']) : '';
                         $saved_email = isset($_SESSION['register_data']['email']) ? htmlspecialchars($_SESSION['register_data']['email']) : '';
                         unset($_SESSION['register_data']);

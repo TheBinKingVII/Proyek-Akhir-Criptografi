@@ -4,7 +4,7 @@ require_once '../logic/session.php';
 require_once '../logic/db.php';
 if (!is_logged_in()) { header('Location: login.php'); exit; }
 
-// Jika user sudah nasabah, wajib verifikasi identity sebelum akses
+
 $hasNasabah = false;
 if ($stmt = $mysqli->prepare('SELECT id FROM nasabah WHERE created_by = ? LIMIT 1')) {
     $stmt->bind_param('i', $_SESSION['user']['id']);
@@ -18,7 +18,7 @@ if ($hasNasabah && empty($_SESSION['identity_verified'])) {
     exit;
 }
 
-// Cek apakah user sudah punya pelaporan
+
 require_once '../logic/encryption.php';
 $pelaporan = null;
 $stmt = $mysqli->prepare('SELECT id, judul, deskripsi, file_path, file_name, created_at FROM pelaporan WHERE created_by = ? LIMIT 1');
@@ -37,7 +37,7 @@ if ($row = $result->fetch_assoc()) {
             'created_at' => $row['created_at']
         ];
     } catch (Throwable $e) {
-        $pelaporan = null; // jika dekripsi gagal, anggap belum ada
+        $pelaporan = null; 
     }
 }
 $stmt->close();

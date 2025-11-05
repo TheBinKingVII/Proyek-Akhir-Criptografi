@@ -1,14 +1,14 @@
 <?php
-// Mendapatkan nama file saat ini
+
 $current_page = basename($_SERVER['PHP_SELF']);
 
-// Session & DB untuk cek status nasabah
+
 if (session_status() !== PHP_SESSION_ACTIVE) {
     session_start();
 }
 $hasNasabah = false;
 if (isset($_SESSION['user']['id'])) {
-    // safe include db relative to this file
+    
     $dbPath = __DIR__ . '/../logic/db.php';
     if (file_exists($dbPath)) {
         require_once $dbPath;
@@ -54,7 +54,7 @@ if (isset($_SESSION['user']['id'])) {
                 </a>
             </li>
             <?php 
-            // Cek apakah sudah download virtual identity
+            
             $hasIdentity = false;
             if ($hasNasabah && isset($_SESSION['user']['id'])) {
                 if ($stmt = $mysqli->prepare('SELECT id FROM identity_card WHERE user_id = ? LIMIT 1')) {

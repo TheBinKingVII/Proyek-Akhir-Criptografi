@@ -1,27 +1,27 @@
 <?php
 declare(strict_types=1);
 
-// Encryption key untuk 3DES (24 bytes = 192 bits untuk 3DES)
-// Dalam produksi, simpan ini di environment variable atau config yang aman
-define('ENCRYPTION_KEY_3DES', 'mysecretkey1234567890123456'); // 24 karakter
 
-// Encryption key untuk ChaCha20 (32 bytes = 256 bits)
-define('ENCRYPTION_KEY_CHACHA20', 'mysecretkey123456789012345678901234'); // 32 karakter
 
-// IV/Nonce untuk 3DES (8 bytes)
-define('IV_3DES', '12345678'); // 8 bytes
+define('ENCRYPTION_KEY_3DES', 'mysecretkey1234567890123456'); 
 
-/**
- * Enkripsi data dengan 3DES
- * @param string $data Data yang akan dienkripsi
- * @return string Base64 encoded encrypted data
- */
+
+define('ENCRYPTION_KEY_CHACHA20', 'mysecretkey123456789012345678901234'); 
+
+
+define('IV_3DES', '12345678'); 
+
+
+
+
+
+
 function encrypt3DES(string $data): string {
     if (empty($data)) {
         return '';
     }
     
-    // Pad data jika perlu (3DES menggunakan block cipher)
+    
     $padded = $data;
     $blockSize = 8;
     $pad = $blockSize - (strlen($padded) % $blockSize);
@@ -42,11 +42,11 @@ function encrypt3DES(string $data): string {
     return base64_encode($encrypted);
 }
 
-/**
- * Dekripsi data dengan 3DES
- * @param string $encryptedData Base64 encoded encrypted data
- * @return string Decrypted data
- */
+
+
+
+
+
 function decrypt3DES(string $encryptedData): string {
     if (empty($encryptedData)) {
         return '';
@@ -69,17 +69,17 @@ function decrypt3DES(string $encryptedData): string {
         throw new Exception('3DES decryption failed');
     }
     
-    // Remove padding
+    
     $pad = ord($decrypted[strlen($decrypted) - 1]);
     return substr($decrypted, 0, -$pad);
 }
 
-// ================= Super Encryption: Caesar + RC4 =================
 
-/**
- * Simple RC4 stream cipher implementation (for legacy/academic purposes).
- * Returns raw binary.
- */
+
+
+
+
+
 function rc4(string $key, string $data): string {
     $s = range(0, 255);
     $j = 0;
@@ -104,9 +104,9 @@ function rc4(string $key, string $data): string {
     return $res;
 }
 
-/**
- * Caesar byte-shift across full 0..255 range.
- */
+
+
+
 function caesarShiftBytes(string $data, int $shift): string {
     $shift = $shift % 256; if ($shift < 0) { $shift += 256; }
     $out = '';
@@ -117,16 +117,16 @@ function caesarShiftBytes(string $data, int $shift): string {
     return $out;
 }
 
-/**
- * Derive a small integer shift from a key (stable): crc32(key) mod 256
- */
+
+
+
 function deriveCaesarShift(string $key): int {
     return (int)(crc32($key) % 256);
 }
 
-/**
- * Encrypt text via Caesar(byte) then RC4. Base64-encode result for storage.
- */
+
+
+
 function encryptSuperCaesarRc4(string $plaintext, string $key): string {
     if ($plaintext === '') { return ''; }
     $shift = deriveCaesarShift($key);
@@ -135,24 +135,24 @@ function encryptSuperCaesarRc4(string $plaintext, string $key): string {
     return base64_encode($afterRc4);
 }
 
-/**
- * Decrypt Base64(super-encrypted) back to plaintext.
- */
+
+
+
 function decryptSuperCaesarRc4(string $cipherB64, string $key): string {
     if ($cipherB64 === '') { return ''; }
     $raw = base64_decode($cipherB64, true);
     if ($raw === false) { throw new Exception('Invalid base64 for super cipher'); }
     $afterRc4 = rc4($key, $raw);
     $shift = deriveCaesarShift($key);
-    // reverse Caesar: shift by (256 - shift)
+    
     return caesarShiftBytes($afterRc4, 256 - $shift);
 }
 
-/**
- * Extract LSB-embedded UTF-8 string from a PNG produced by our encoder.
- * We use 1 bit per pixel in blue channel, first 16 bits = payload length (bytes),
- * followed by that many bytes.
- */
+
+
+
+
+
 function extractLsbFromPng(string $filePath): string
 {
     if (!extension_loaded('gd') || !function_exists('imagecreatefrompng')) {
@@ -165,7 +165,7 @@ function extractLsbFromPng(string $filePath): string
     if (!$im) {
         throw new Exception('Unable to open PNG');
     }
-    // Pastikan gambar truecolor agar pembacaan LSB akurat
+    
     if (function_exists('imageistruecolor') && !imageistruecolor($im)) {
         if (function_exists('imagepalettetotruecolor')) {
             @imagepalettetotruecolor($im);
@@ -189,7 +189,7 @@ function extractLsbFromPng(string $filePath): string
             $bits .= ($b & 1) ? '1' : '0';
         }
     }
-    // First 16 bits => length
+    
     if (strlen($bits) < 16) {
         imagedestroy($im);
         throw new Exception('Corrupted stego data');
@@ -210,12 +210,12 @@ function extractLsbFromPng(string $filePath): string
     return $out;
 }
 
-/**
- * Enkripsi file dengan ChaCha20-Poly1305
- * @param string $filePath Path ke file yang akan dienkripsi
- * @param string $outputPath Path untuk menyimpan file terenkripsi
- * @return bool True jika berhasil
- */
+
+
+
+
+
+
 function encryptFileChaCha20(string $filePath, string $outputPath): bool {
     if (!file_exists($filePath)) {
         throw new Exception('File tidak ditemukan: ' . $filePath);
@@ -226,10 +226,10 @@ function encryptFileChaCha20(string $filePath, string $outputPath): bool {
         throw new Exception('Gagal membaca file');
     }
     
-    // Generate nonce (12 bytes untuk ChaCha20-Poly1305)
+    
     $nonce = random_bytes(12);
     
-    // Encrypt dengan ChaCha20-Poly1305
+    
     $encrypted = openssl_encrypt(
         $fileContent,
         'ChaCha20-Poly1305',
@@ -243,18 +243,18 @@ function encryptFileChaCha20(string $filePath, string $outputPath): bool {
         throw new Exception('ChaCha20 encryption failed');
     }
     
-    // Simpan dengan format: nonce (12 bytes) + tag (16 bytes) + encrypted data
+    
     $result = $nonce . $tag . $encrypted;
     
     return file_put_contents($outputPath, $result) !== false;
 }
 
-/**
- * Dekripsi file dengan ChaCha20-Poly1305
- * @param string $encryptedFilePath Path ke file terenkripsi
- * @param string $outputPath Path untuk menyimpan file terdekripsi
- * @return bool True jika berhasil
- */
+
+
+
+
+
+
 function decryptFileChaCha20(string $encryptedFilePath, string $outputPath): bool {
     if (!file_exists($encryptedFilePath)) {
         throw new Exception('File tidak ditemukan: ' . $encryptedFilePath);
@@ -265,12 +265,12 @@ function decryptFileChaCha20(string $encryptedFilePath, string $outputPath): boo
         throw new Exception('Gagal membaca file terenkripsi');
     }
     
-    // Extract nonce (12 bytes) dan tag (16 bytes)
+    
     $nonce = substr($encryptedData, 0, 12);
     $tag = substr($encryptedData, 12, 16);
     $encrypted = substr($encryptedData, 28);
     
-    // Decrypt
+    
     $decrypted = openssl_decrypt(
         $encrypted,
         'ChaCha20-Poly1305',
@@ -288,10 +288,10 @@ function decryptFileChaCha20(string $encryptedFilePath, string $outputPath): boo
 }
 
 
-/**
- * Embed payload using interleaved LSB on Blue and Alpha channels (2 bits per pixel).
- * PNG is loaded and saved with alpha preserved.
- */
+
+
+
+
 function embedLsbToPngBlueAlpha(string $srcPath, string $outPath, string $payload): bool
 {
     if (!extension_loaded('gd') || !function_exists('imagecreatefrompng')) {
@@ -317,14 +317,14 @@ function embedLsbToPngBlueAlpha(string $srcPath, string $outPath, string $payloa
 
     $w = imagesx($src); $h = imagesy($src);
 
-    // Build bitstream: 16-bit length + payload bytes
+    
     $len = strlen($payload);
     $bits = str_pad(decbin($len), 16, '0', STR_PAD_LEFT);
     for ($i = 0; $i < $len; $i++) {
         $bits .= str_pad(decbin(ord($payload[$i])), 8, '0', STR_PAD_LEFT);
     }
 
-    $capacityBits = $w * $h * 2; // Blue LSB + Alpha LSB
+    $capacityBits = $w * $h * 2; 
     if (strlen($bits) > $capacityBits) {
         imagedestroy($src);
         throw new Exception('Image capacity too small for payload (blue+alpha).');
@@ -339,9 +339,9 @@ function embedLsbToPngBlueAlpha(string $srcPath, string $outPath, string $payloa
             $b = $rgb & 0xFF;
             $a = ($rgb & 0x7F000000) >> 24; if ($a < 0) { $a = 0; }
 
-            // Blue LSB
+            
             if ($idx < $total) { $bitB = ($bits[$idx++] === '1') ? 1 : 0; $b = ($b & ~1) | $bitB; }
-            // Alpha LSB (0..127)
+            
             if ($idx < $total) { $bitA = ($bits[$idx++] === '1') ? 1 : 0; $a = ($a & ~1) | $bitA; }
 
             $col = imagecolorallocatealpha($src, $r, $g, $b, $a);
@@ -354,9 +354,9 @@ function embedLsbToPngBlueAlpha(string $srcPath, string $outPath, string $payloa
     return $ok;
 }
 
-/**
- * Extract payload from interleaved LSB on Blue and Alpha channels.
- */
+
+
+
 function extractLsbFromPngBlueAlpha(string $filePath): string
 {
     if (!extension_loaded('gd') || !function_exists('imagecreatefrompng')) {

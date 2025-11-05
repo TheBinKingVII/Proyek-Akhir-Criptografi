@@ -3,7 +3,7 @@ declare(strict_types=1);
 
 session_start();
 
-// Only accept POST
+
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     header('Location: ../screens/register.php');
     exit;
@@ -53,7 +53,7 @@ if (!$agree) {
     $errors[] = 'Anda harus menyetujui syarat dan ketentuan.';
 }
 
-// Validate uniqueness
+
 if (empty($errors)) {
     $stmt = $mysqli->prepare('SELECT username, email FROM users WHERE username = ? OR email = ? LIMIT 1');
     if ($stmt) {
@@ -80,13 +80,13 @@ if (!empty($errors)) {
     exit;
 }
 
-// Hash password with Argon2id
+
 $hash = password_hash($password, PASSWORD_ARGON2ID, [
-    // Defaults are fine; you can tune under server constraints
-    // 'memory_cost' => 1<<17, 'time_cost' => 4, 'threads' => 2
+    
+    
 ]);
 
-// Insert user; full_name not collected in form, reuse username as placeholder
+
 $stmt = $mysqli->prepare('INSERT INTO users (username, email, password_hash, full_name, role) VALUES (?, ?, ?, ?, ?)');
 if ($stmt) {
     $role = 'admin';

@@ -21,7 +21,7 @@ if ($docId <= 0) {
     exit;
 }
 
-// Ensure the document belongs to current user via nasabah.created_by
+
 $sql = 'SELECT d.id, d.nasabah_id, d.jenis, d.file_name, d.file_path, d.mime_type, d.file_size
         FROM dokumen d
         INNER JOIN nasabah n ON n.id = d.nasabah_id
@@ -46,8 +46,8 @@ if (!$doc) {
     exit;
 }
 
-// Build absolute path to encrypted file
-$projectRoot = dirname(__DIR__); // to project root
+
+$projectRoot = dirname(__DIR__); 
 $encryptedPath = $projectRoot . DIRECTORY_SEPARATOR . $doc['file_path'];
 
 if (!file_exists($encryptedPath)) {
@@ -56,7 +56,7 @@ if (!file_exists($encryptedPath)) {
     exit;
 }
 
-// Decrypt to temporary file
+
 $tmpDir = $projectRoot . DIRECTORY_SEPARATOR . 'upload' . DIRECTORY_SEPARATOR . 'tmp';
 if (!is_dir($tmpDir)) {
     @mkdir($tmpDir, 0755, true);
@@ -76,7 +76,7 @@ try {
     exit;
 }
 
-// Serve file
+
 $mime = $doc['mime_type'] ?: 'application/octet-stream';
 $disposition = $mode === 'inline' ? 'inline' : 'attachment';
 $downloadName = $doc['file_name'];

@@ -4,7 +4,7 @@ require_once '../logic/session.php';
 require_once '../logic/db.php';
 if (!is_logged_in()) { header('Location: login.php'); exit; }
 
-// Hanya tampil jika sudah jadi nasabah
+
 $hasNasabah = false;
 if ($stmt = $mysqli->prepare('SELECT id FROM nasabah WHERE created_by = ? LIMIT 1')) {
     $stmt->bind_param('i', $_SESSION['user']['id']);
@@ -15,7 +15,7 @@ if ($stmt = $mysqli->prepare('SELECT id FROM nasabah WHERE created_by = ? LIMIT 
 }
 if (!$hasNasabah) { header('Location: add_nasabah.php'); exit; }
 
-// Cek apakah sudah pernah diunduh
+
 $already = false;
 if ($stmt = $mysqli->prepare('SELECT id FROM identity_card WHERE user_id = ? LIMIT 1')) {
     $stmt->bind_param('i', $_SESSION['user']['id']);
@@ -25,7 +25,7 @@ if ($stmt = $mysqli->prepare('SELECT id FROM identity_card WHERE user_id = ? LIM
     $stmt->close();
 }
 
-// Siapkan data pratinjau
+
 $username = $_SESSION['user']['username'] ?? '';
 $argonHash = $username !== '' ? password_hash($username, PASSWORD_ARGON2ID) : '';
 $assetUrl = '../assets/' . rawurlencode('Khator_id - Edited.png');

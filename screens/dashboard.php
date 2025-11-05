@@ -15,20 +15,20 @@ if (!$safeDecryptDefined) {
     }
 }
 
-// Dekripsi dengan fallback ke nilai asli jika dekripsi kosong
+
 if (!function_exists('safeDecryptOrRaw')) {
     function safeDecryptOrRaw(?string $raw): string {
         $raw = $raw ?? '';
         $dec = safeDecrypt($raw);
         if ($dec !== '') return $dec;
-        return $raw; // fallback tampilkan nilai asli jika ada
+        return $raw; 
     }
 }
 
-// Normalisasi NIK: coba dekripsi, jika hasil 16 digit gunakan itu; jika tidak, gunakan nilai asli jika 16 digit
-// normalizeNik tidak diperlukan lagi; kita gunakan dekripsi biasa dengan fallback
 
-// Pastikan user login
+
+
+
 if (!is_logged_in()) {
     header('Location: login.php');
     exit;
@@ -36,7 +36,7 @@ if (!is_logged_in()) {
 
 $user = $_SESSION['user'];
 
-// Jika user sudah nasabah tapi sesi belum verifikasi identity, paksa verifikasi dulu
+
 $needsVerify = false; $hasNasabah = false;
 if ($stmt = $mysqli->prepare('SELECT id FROM nasabah WHERE created_by = ? LIMIT 1')) {
     $stmt->bind_param('i', $user['id']);
@@ -50,7 +50,7 @@ if ($hasNasabah && empty($_SESSION['identity_verified'])) {
     exit;
 }
 
-// Ambil data nasabah milik user (jika ada)
+
 $nasabah = null;
 if ($stmt = $mysqli->prepare('SELECT id, nama_lengkap, nik, tempat_lahir, tanggal_lahir, jenis_kelamin, status_pernikahan, no_telepon, email, alamat, provinsi, kota, kode_pos, pekerjaan, pendapatan, created_at FROM nasabah WHERE created_by = ? ORDER BY id DESC LIMIT 1')) {
     $stmt->bind_param('i', $user['id']);
@@ -61,9 +61,9 @@ if ($stmt = $mysqli->prepare('SELECT id, nama_lengkap, nik, tempat_lahir, tangga
 
     if ($row) {
         $nasabah = [ 'id' => (int)$row['id'] ];
-        // Dekripsi per field agar robust
+        
         $nasabah['nama_lengkap'] = safeDecrypt($row['nama_lengkap']);
-        // NIK didekripsi seperti field lain
+        
         $nasabah['nik'] = safeDecrypt($row['nik']);
         $nasabah['tempat_lahir'] = safeDecrypt($row['tempat_lahir']);
         $nasabah['tanggal_lahir'] = $row['tanggal_lahir'];

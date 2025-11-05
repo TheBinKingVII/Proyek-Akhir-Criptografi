@@ -1,7 +1,7 @@
 <?php session_start();
 require_once '../logic/session.php';
 require_once '../logic/db.php';
-// Jika sudah terdaftar nasabah, redirect ke dashboard
+
 if (is_logged_in()) {
     if ($stmt = $mysqli->prepare('SELECT id FROM nasabah WHERE created_by = ? LIMIT 1')) {
         $stmt->bind_param('i', $_SESSION['user']['id']);
@@ -176,7 +176,7 @@ if (is_logged_in()) {
                     </div>
                     <div class="card-body p-4">
                         <?php
-                        // Tampilkan pesan error jika ada
+                        
                         if (isset($_SESSION['add_nasabah_errors']) && !empty($_SESSION['add_nasabah_errors'])) {
                             echo '<div class="alert alert-danger" role="alert">';
                             echo '<i class="bi bi-exclamation-triangle-fill me-2"></i>';
@@ -189,7 +189,7 @@ if (is_logged_in()) {
                             unset($_SESSION['add_nasabah_errors']);
                         }
                         
-                        // Tampilkan pesan sukses jika ada
+                        
                         if (isset($_SESSION['add_nasabah_success'])) {
                             echo '<div class="alert alert-success" role="alert">';
                             echo '<i class="bi bi-check-circle-fill me-2"></i>';

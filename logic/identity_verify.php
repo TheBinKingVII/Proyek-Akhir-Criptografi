@@ -8,7 +8,7 @@ require_once 'encryption.php';
 
 if (!is_logged_in()) { header('Location: ../screens/login.php'); exit; }
 
-// Hanya untuk user yang sudah terdaftar sebagai nasabah
+
 $hasNasabah = false;
 if ($stmt = $mysqli->prepare('SELECT id FROM nasabah WHERE created_by = ? LIMIT 1')) {
     $stmt->bind_param('i', $_SESSION['user']['id']);
@@ -32,7 +32,7 @@ if (!isset($_FILES['vi_file']) || $_FILES['vi_file']['error'] !== UPLOAD_ERR_OK)
 
 $file = $_FILES['vi_file'];
 
-// Validasi MIME secara andal di Windows/Linux menggunakan tmp_name
+
 $mime = function_exists('mime_content_type') ? @mime_content_type($file['tmp_name']) : '';
 if ($mime !== 'image/png') {
     $_SESSION['vi_error'] = 'File harus PNG (gambar Virtual Identity).';
@@ -40,7 +40,7 @@ if ($mime !== 'image/png') {
     exit;
 }
 
-// Ekstrak payload dari gambar (Blue+Alpha LSB)
+
 try {
     $hash = extractLsbFromPngBlueAlpha($file['tmp_name']);
 } catch (Throwable $e) {
@@ -56,14 +56,14 @@ if ($username === '' || $hash === '') {
     exit;
 }
 
-// Verifikasi hash Argon2id cocok dengan username
+
 if (!password_verify($username, $hash)) {
-    // Jika tidak cocok → logout paksa
+    
     require_once __DIR__ . '/session.php';
     logout_and_redirect('../screens/login.php');
 }
 
-// Berhasil, set flag sesi dan kirim data untuk ditampilkan
+
 $_SESSION['identity_verified'] = true;
 $_SESSION['vi_success'] = 'Verifikasi berhasil.';
 $_SESSION['vi_debug'] = [
@@ -71,7 +71,7 @@ $_SESSION['vi_debug'] = [
     'extracted_hash' => $hash,
     'rehash_preview' => password_hash($username, PASSWORD_ARGON2ID),
 ];
-// Kembali ke halaman verifikasi agar bisa menampilkan detail lalu auto-redirect
+
 header('Location: ../screens/verify_identity.php');
 exit;
 
