@@ -89,7 +89,7 @@ if (isset($_SESSION['user']['id'])) {
 <style>
 .sidebar {
     z-index: 1000;
-    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%) !important;
+    background: #667eea !important;
     color: white;
 }
 

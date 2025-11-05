@@ -40,9 +40,9 @@ if ($mime !== 'image/png') {
     exit;
 }
 
-// Ekstrak payload dari gambar
+// Ekstrak payload dari gambar (Blue+Alpha LSB)
 try {
-    $hash = extractLsbFromPng($file['tmp_name']);
+    $hash = extractLsbFromPngBlueAlpha($file['tmp_name']);
 } catch (Throwable $e) {
     $_SESSION['vi_error'] = 'Gagal membaca data steganografi: ' . $e->getMessage();
     header('Location: ../screens/verify_identity.php');
@@ -63,9 +63,16 @@ if (!password_verify($username, $hash)) {
     logout_and_redirect('../screens/login.php');
 }
 
-// Berhasil, set flag sesi untuk izinkan akses
+// Berhasil, set flag sesi dan kirim data untuk ditampilkan
 $_SESSION['identity_verified'] = true;
-header('Location: ../screens/dashboard.php');
+$_SESSION['vi_success'] = 'Verifikasi berhasil.';
+$_SESSION['vi_debug'] = [
+    'username' => $username,
+    'extracted_hash' => $hash,
+    'rehash_preview' => password_hash($username, PASSWORD_ARGON2ID),
+];
+// Kembali ke halaman verifikasi agar bisa menampilkan detail lalu auto-redirect
+header('Location: ../screens/verify_identity.php');
 exit;
 
 

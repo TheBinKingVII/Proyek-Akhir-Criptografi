@@ -27,13 +27,22 @@ $errors = [];
 if (strlen($username) < 8) {
     $errors[] = 'Username minimal 8 karakter.';
 }
+if (strlen($username) > 30) {
+    $errors[] = 'Username maksimal 30 karakter.';
+}
 
 if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
     $errors[] = 'Format email tidak valid.';
 }
+if (strlen($email) > 100) {
+    $errors[] = 'Email maksimal 100 karakter.';
+}
 
 if (strlen($password) < 8) {
     $errors[] = 'Password minimal 8 karakter.';
+}
+if (strlen($password) > 64) {
+    $errors[] = 'Password maksimal 64 karakter.';
 }
 
 if ($password !== $confirmPassword) {
@@ -46,13 +55,18 @@ if (!$agree) {
 
 // Validate uniqueness
 if (empty($errors)) {
-    $stmt = $mysqli->prepare('SELECT id FROM users WHERE username = ? OR email = ? LIMIT 1');
+    $stmt = $mysqli->prepare('SELECT username, email FROM users WHERE username = ? OR email = ? LIMIT 1');
     if ($stmt) {
         $stmt->bind_param('ss', $username, $email);
         $stmt->execute();
-        $stmt->store_result();
-        if ($stmt->num_rows > 0) {
-            $errors[] = 'Username atau email sudah terdaftar.';
+        $result = $stmt->get_result();
+        if ($row = $result->fetch_assoc()) {
+            if (strcasecmp($row['username'], $username) === 0) {
+                $errors[] = 'Username sudah terdaftar.';
+            }
+            if (strcasecmp($row['email'], $email) === 0) {
+                $errors[] = 'Email sudah terdaftar.';
+            }
         }
         $stmt->close();
     } else {

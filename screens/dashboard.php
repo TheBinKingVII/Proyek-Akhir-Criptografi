@@ -112,13 +112,13 @@ if ($stmt = $mysqli->prepare('SELECT id, nama_lengkap, nik, tempat_lahir, tangga
             transform: translateY(-5px);
         }
         .dashboard-card .card-header {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            background: #667eea;
             color: white;
             border-radius: 10px 10px 0 0 !important;
             padding: 1.5rem;
         }
         .profile-card {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            background: #667eea;
             color: white;
             border-radius: 10px;
             padding: 2rem;
@@ -175,22 +175,10 @@ if ($stmt = $mysqli->prepare('SELECT id, nama_lengkap, nik, tempat_lahir, tangga
             margin: 0 auto 1rem;
             font-size: 1.5rem;
         }
-        .stat-icon.primary {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            color: white;
-        }
-        .stat-icon.success {
-            background: linear-gradient(135deg, #56ab2f 0%, #a8e063 100%);
-            color: white;
-        }
-        .stat-icon.warning {
-            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
-            color: white;
-        }
-        .stat-icon.info {
-            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
-            color: white;
-        }
+        .stat-icon.primary { background: #667eea; color: white; }
+        .stat-icon.success { background: #667eea; color: white; }
+        .stat-icon.warning { background: #667eea; color: white; }
+        .stat-icon.info { background: #667eea; color: white; }
     </style>
 </head>
 <body>

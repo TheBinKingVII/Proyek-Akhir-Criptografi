@@ -25,7 +25,7 @@
             border: none;
         }
         .upload-card .card-header {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            background: #667eea;
             color: white;
             border-radius: 10px 10px 0 0 !important;
             padding: 1.5rem;
@@ -124,7 +124,7 @@
             background-color: #f8f9ff;
         }
         .btn-submit {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            background: #667eea;
             border: none;
             padding: 0.75rem 2rem;
             transition: transform 0.2s;
@@ -269,7 +269,7 @@
                                     <i class="bi bi-card-text me-2"></i>Keterangan
                                 </label>
                                 <textarea class="form-control" id="keterangan" name="keterangan" rows="3" 
-                                          placeholder="Tambahkan keterangan tambahan (opsional)"></textarea>
+                                          placeholder="Tambahkan keterangan tambahan (opsional)" maxlength="1000"></textarea>
                             </div>
 
                             <!-- Tombol Submit -->

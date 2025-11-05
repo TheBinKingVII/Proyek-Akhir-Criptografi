@@ -1,9 +1,11 @@
 <?php
 declare(strict_types=1);
 
+ 
 session_start();
 require_once 'session.php';
 require_once 'db.php';
+require_once 'encryption.php';
 
 if (!is_logged_in()) {
     http_response_code(403);
@@ -53,76 +55,21 @@ if (!file_exists($assetPath)) {
 $username = $_SESSION['user']['username'];
 $hash = password_hash($username, PASSWORD_ARGON2ID);
 
-// Steganography sederhana (LSB pada channel biru) menggunakan GD
-$src = imagecreatefrompng($assetPath);
-if (!$src) {
-    http_response_code(500);
-    echo 'Failed to open image';
-    exit;
-}
-// Pastikan truecolor dan non-blended write untuk menjaga LSB
-if (function_exists('imageistruecolor') && !imageistruecolor($src)) {
-    if (function_exists('imagepalettetotruecolor')) {
-        @imagepalettetotruecolor($src);
-    } else {
-        $wTC = imagesx($src); $hTC = imagesy($src);
-        $tmpTC = imagecreatetruecolor($wTC, $hTC);
-        imagealphablending($tmpTC, false);
-        imagesavealpha($tmpTC, true);
-        imagecopy($tmpTC, $src, 0, 0, 0, 0, $wTC, $hTC);
-        imagedestroy($src);
-        $src = $tmpTC;
-    }
-}
-imagealphablending($src, false);
-imagesavealpha($src, true);
-
-// Data yang disisipkan: panjang 16 bit + payload hash (pakai hash penuh)
-$payload = $hash;
-$bin = '';
-$len = strlen($payload);
-$lenBin = str_pad(decbin($len), 16, '0', STR_PAD_LEFT);
-for ($i = 0; $i < 16; $i++) { $bin .= $lenBin[$i]; }
-for ($i = 0; $i < $len; $i++) {
-    $byte = ord($payload[$i]);
-    $bin .= str_pad(decbin($byte), 8, '0', STR_PAD_LEFT);
-}
-
-$w = imagesx($src);
-$h = imagesy($src);
-$neededBits = strlen($bin);
-$capacity = $w * $h; // 1 bit per pixel (channel biru)
-if ($neededBits > $capacity) {
-    imagedestroy($src);
-    http_response_code(500);
-    echo 'Image capacity too small';
-    exit;
-}
-
-$bitIdx = 0;
-for ($y = 0; $y < $h && $bitIdx < $neededBits; $y++) {
-    for ($x = 0; $x < $w && $bitIdx < $neededBits; $x++) {
-        $rgb = imagecolorat($src, $x, $y);
-        $a = ($rgb & 0x7F000000) >> 24; // GD stores alpha inverted sometimes; keep as-is
-        $r = ($rgb >> 16) & 0xFF;
-        $g = ($rgb >> 8) & 0xFF;
-        $b = $rgb & 0xFF;
-        $bit = (int)$bin[$bitIdx++];
-        // set LSB of blue
-        if (($b & 1) !== $bit) {
-            if ($b === 255) { $b--; } else { $b++; }
-        }
-        $color = imagecolorallocatealpha($src, $r, $g, $b, $a);
-        imagesetpixel($src, $x, $y, $color);
-    }
-}
-
-// Simpan ke file sementara
+// Siapkan file sementara
 $tmpDir = $projectRoot . DIRECTORY_SEPARATOR . 'upload' . DIRECTORY_SEPARATOR . 'tmp';
 if (!is_dir($tmpDir)) {@mkdir($tmpDir, 0755, true);} 
 $tmpFile = $tmpDir . DIRECTORY_SEPARATOR . 'virtual_identity_' . $_SESSION['user']['id'] . '_' . time() . '.png';
-imagepng($src, $tmpFile);
-imagedestroy($src);
+
+// Embed payload ke LSB Blue + Alpha (2 bit/pixel)
+try {
+    if (!embedLsbToPngBlueAlpha($assetPath, $tmpFile, $hash)) {
+        throw new Exception('Failed to embed payload');
+    }
+} catch (Throwable $e) {
+    http_response_code(500);
+    echo 'Steganography failed: ' . htmlspecialchars($e->getMessage());
+    exit;
+}
 
 // Catat sebagai sudah diunduh
 $stmt = $mysqli->prepare('INSERT INTO identity_card (user_id) VALUES (?)');

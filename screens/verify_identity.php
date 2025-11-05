@@ -4,8 +4,8 @@ require_once '../logic/session.php';
 require_once '../logic/db.php';
 if (!is_logged_in()) { header('Location: login.php'); exit; }
 
-// Jika sudah verifikasi pada sesi ini, langsung ke dashboard
-if (!empty($_SESSION['identity_verified'])) {
+// Jika sudah verifikasi dan tidak ada info yang perlu ditampilkan, langsung ke dashboard
+if (!empty($_SESSION['identity_verified']) && empty($_SESSION['vi_debug'])) {
     header('Location: dashboard.php');
     exit;
 }
@@ -32,7 +32,7 @@ if (!$hasNasabah) { header('Location: add_nasabah.php'); exit; }
     <style>
         body { background-color: #f8f9fa; }
         .main-content { margin-left: 250px; padding: 30px; min-height: 100vh; }
-        .card-vi .card-header { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; }
+        .card-vi .card-header { background: #667eea; color: white; }
         .upload-area { border: 2px dashed #667eea; border-radius: 10px; padding: 24px; text-align:center; background:#f8f9ff }
     </style>
 </head>
@@ -50,6 +50,38 @@ if (!$hasNasabah) { header('Location: add_nasabah.php'); exit; }
                             <?php if (!empty($_SESSION['vi_error'])): ?>
                                 <div class="alert alert-danger"><i class="bi bi-exclamation-triangle me-2"></i><?= htmlspecialchars($_SESSION['vi_error']); ?></div>
                                 <?php unset($_SESSION['vi_error']); ?>
+                            <?php endif; ?>
+
+                            <?php if (!empty($_SESSION['vi_success'])): ?>
+                                <div class="alert alert-success">
+                                    <i class="bi bi-check-circle me-2"></i><?= htmlspecialchars($_SESSION['vi_success']); ?>
+                                </div>
+                                <?php unset($_SESSION['vi_success']); ?>
+                            <?php endif; ?>
+
+                            <?php if (!empty($_SESSION['vi_debug'])): ?>
+                                <?php
+                                    $dbg = $_SESSION['vi_debug'];
+                                ?>
+                                <div class="card mb-3">
+                                    <div class="card-header"><i class="bi bi-info-circle me-2"></i>Detail Verifikasi</div>
+                                    <div class="card-body">
+                                        <div class="mb-2">
+                                            <strong>Username (plaintext):</strong>
+                                            <div><code><?= htmlspecialchars($dbg['username']) ?></code></div>
+                                        </div>
+                                        <div class="mb-2">
+                                            <strong>Hash yang diekstrak dari gambar (Argon2id):</strong>
+                                            <div style="word-break: break-all;"><code><?= htmlspecialchars($dbg['extracted_hash']) ?></code></div>
+                                        </div>
+                                        <div class="mb-2">
+                                            <strong>Hash Argon2id baru dari username (untuk tampilan, akan berbeda karena salted):</strong>
+                                            <div style="word-break: break-all;"><code><?= htmlspecialchars($dbg['rehash_preview']) ?></code></div>
+                                        </div>
+                                        <a href="dashboard.php" class="btn btn-success"><i class="bi bi-box-arrow-in-right me-2"></i>Pergi ke Dashboard</a>
+                                    </div>
+                                </div>
+                                <?php unset($_SESSION['vi_debug']); ?>
                             <?php endif; ?>
 
                             <form action="../logic/identity_verify.php" method="post" enctype="multipart/form-data">
