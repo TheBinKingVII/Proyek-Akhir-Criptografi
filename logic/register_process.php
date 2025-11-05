@@ -27,13 +27,22 @@ $errors = [];
 if (strlen($username) < 8) {
     $errors[] = 'Username minimal 8 karakter.';
 }
+if (strlen($username) > 30) {
+    $errors[] = 'Username maksimal 30 karakter.';
+}
 
 if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
     $errors[] = 'Format email tidak valid.';
 }
+if (strlen($email) > 100) {
+    $errors[] = 'Email maksimal 100 karakter.';
+}
 
 if (strlen($password) < 8) {
     $errors[] = 'Password minimal 8 karakter.';
+}
+if (strlen($password) > 64) {
+    $errors[] = 'Password maksimal 64 karakter.';
 }
 
 if ($password !== $confirmPassword) {

@@ -40,9 +40,9 @@ if ($mime !== 'image/png') {
     exit;
 }
 
-// Ekstrak payload dari gambar
+// Ekstrak payload dari gambar (Blue+Alpha LSB)
 try {
-    $hash = extractLsbFromPng($file['tmp_name']);
+    $hash = extractLsbFromPngBlueAlpha($file['tmp_name']);
 } catch (Throwable $e) {
     $_SESSION['vi_error'] = 'Gagal membaca data steganografi: ' . $e->getMessage();
     header('Location: ../screens/verify_identity.php');

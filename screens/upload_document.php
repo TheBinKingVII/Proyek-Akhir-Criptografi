@@ -269,7 +269,7 @@
                                     <i class="bi bi-card-text me-2"></i>Keterangan
                                 </label>
                                 <textarea class="form-control" id="keterangan" name="keterangan" rows="3" 
-                                          placeholder="Tambahkan keterangan tambahan (opsional)"></textarea>
+                                          placeholder="Tambahkan keterangan tambahan (opsional)" maxlength="1000"></textarea>
                             </div>
 
                             <!-- Tombol Submit -->

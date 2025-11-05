@@ -287,3 +287,129 @@ function decryptFileChaCha20(string $encryptedFilePath, string $outputPath): boo
     return file_put_contents($outputPath, $decrypted) !== false;
 }
 
+
+/**
+ * Embed payload using interleaved LSB on Blue and Alpha channels (2 bits per pixel).
+ * PNG is loaded and saved with alpha preserved.
+ */
+function embedLsbToPngBlueAlpha(string $srcPath, string $outPath, string $payload): bool
+{
+    if (!extension_loaded('gd') || !function_exists('imagecreatefrompng')) {
+        throw new Exception('GD extension not available');
+    }
+    $src = @imagecreatefrompng($srcPath);
+    if (!$src) { throw new Exception('Unable to open PNG'); }
+
+    if (function_exists('imageistruecolor') && !imageistruecolor($src)) {
+        if (function_exists('imagepalettetotruecolor')) { @imagepalettetotruecolor($src); }
+        else {
+            $w = imagesx($src); $h = imagesy($src);
+            $tmp = imagecreatetruecolor($w, $h);
+            imagealphablending($tmp, false);
+            imagesavealpha($tmp, true);
+            imagecopy($tmp, $src, 0, 0, 0, 0, $w, $h);
+            imagedestroy($src);
+            $src = $tmp;
+        }
+    }
+    imagealphablending($src, false);
+    imagesavealpha($src, true);
+
+    $w = imagesx($src); $h = imagesy($src);
+
+    // Build bitstream: 16-bit length + payload bytes
+    $len = strlen($payload);
+    $bits = str_pad(decbin($len), 16, '0', STR_PAD_LEFT);
+    for ($i = 0; $i < $len; $i++) {
+        $bits .= str_pad(decbin(ord($payload[$i])), 8, '0', STR_PAD_LEFT);
+    }
+
+    $capacityBits = $w * $h * 2; // Blue LSB + Alpha LSB
+    if (strlen($bits) > $capacityBits) {
+        imagedestroy($src);
+        throw new Exception('Image capacity too small for payload (blue+alpha).');
+    }
+
+    $idx = 0; $total = strlen($bits);
+    for ($y = 0; $y < $h && $idx < $total; $y++) {
+        for ($x = 0; $x < $w && $idx < $total; $x++) {
+            $rgb = imagecolorat($src, $x, $y);
+            $r = ($rgb >> 16) & 0xFF;
+            $g = ($rgb >> 8) & 0xFF;
+            $b = $rgb & 0xFF;
+            $a = ($rgb & 0x7F000000) >> 24; if ($a < 0) { $a = 0; }
+
+            // Blue LSB
+            if ($idx < $total) { $bitB = ($bits[$idx++] === '1') ? 1 : 0; $b = ($b & ~1) | $bitB; }
+            // Alpha LSB (0..127)
+            if ($idx < $total) { $bitA = ($bits[$idx++] === '1') ? 1 : 0; $a = ($a & ~1) | $bitA; }
+
+            $col = imagecolorallocatealpha($src, $r, $g, $b, $a);
+            imagesetpixel($src, $x, $y, $col);
+        }
+    }
+
+    $ok = imagepng($src, $outPath, 6);
+    imagedestroy($src);
+    return $ok;
+}
+
+/**
+ * Extract payload from interleaved LSB on Blue and Alpha channels.
+ */
+function extractLsbFromPngBlueAlpha(string $filePath): string
+{
+    if (!extension_loaded('gd') || !function_exists('imagecreatefrompng')) {
+        throw new Exception('GD extension not available');
+    }
+    $im = @imagecreatefrompng($filePath);
+    if (!$im) { throw new Exception('Unable to open PNG'); }
+
+    if (function_exists('imageistruecolor') && !imageistruecolor($im)) {
+        if (function_exists('imagepalettetotruecolor')) { @imagepalettetotruecolor($im); }
+        else {
+            $w = imagesx($im); $h = imagesy($im);
+            $tmp = imagecreatetruecolor($w, $h);
+            imagealphablending($tmp, false);
+            imagesavealpha($tmp, true);
+            imagecopy($tmp, $im, 0, 0, 0, 0, $w, $h);
+            imagedestroy($im);
+            $im = $tmp;
+        }
+    }
+    imagealphablending($im, false);
+    imagesavealpha($im, true);
+
+    $w = imagesx($im); $h = imagesy($im);
+    $bits = '';
+    for ($y = 0; $y < $h; $y++) {
+        for ($x = 0; $x < $w; $x++) {
+            $rgb = imagecolorat($im, $x, $y);
+            $b = $rgb & 0xFF;
+            $a = ($rgb & 0x7F000000) >> 24; if ($a < 0) { $a = 0; }
+            $bits .= ($b & 1) ? '1' : '0';
+            $bits .= ($a & 1) ? '1' : '0';
+        }
+    }
+
+    if (strlen($bits) < 16) {
+        imagedestroy($im);
+        throw new Exception('Corrupted stego data');
+    }
+    $len = bindec(substr($bits, 0, 16));
+    $need = 16 + $len * 8;
+    if (strlen($bits) < $need) {
+        imagedestroy($im);
+        throw new Exception('Incomplete stego payload');
+    }
+    $payloadBits = substr($bits, 16, $len * 8);
+    imagedestroy($im);
+
+    $out = '';
+    for ($i = 0; $i < $len; $i++) {
+        $byte = substr($payloadBits, $i * 8, 8);
+        $out .= chr(bindec($byte));
+    }
+    return $out;
+}
+

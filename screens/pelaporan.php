@@ -232,14 +232,14 @@ $stmt->close();
                                     <label for="judul" class="form-label">
                                         <i class="bi bi-type me-1"></i>Judul Pelaporan <span class="text-danger">*</span>
                                     </label>
-                                    <input type="text" class="form-control" id="judul" name="judul" placeholder="Masukkan judul pelaporan" required>
+                                    <input type="text" class="form-control" id="judul" name="judul" placeholder="Masukkan judul pelaporan" maxlength="150" required>
                                 </div>
 
                                 <div class="mb-3">
                                     <label for="deskripsi" class="form-label">
                                         <i class="bi bi-card-text me-1"></i>Deskripsi <span class="text-danger">*</span>
                                     </label>
-                                    <textarea class="form-control" id="deskripsi" name="deskripsi" rows="6" placeholder="Jelaskan detail pelaporan Anda" required></textarea>
+                                    <textarea class="form-control" id="deskripsi" name="deskripsi" rows="6" placeholder="Jelaskan detail pelaporan Anda" maxlength="5000" required></textarea>
                                 </div>
 
                                 <div class="mb-4">

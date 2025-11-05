@@ -42,18 +42,25 @@ $errors = [];
 
 // Validation
 if (empty($nama_lengkap)) $errors[] = 'Nama lengkap wajib diisi.';
+if (strlen($nama_lengkap) > 100) $errors[] = 'Nama lengkap maksimal 100 karakter.';
 if (empty($nik) || strlen($nik) !== 16) $errors[] = 'NIK harus 16 digit.';
 if (empty($tempat_lahir)) $errors[] = 'Tempat lahir wajib diisi.';
+if (strlen($tempat_lahir) > 50) $errors[] = 'Tempat lahir maksimal 50 karakter.';
 if (empty($tanggal_lahir)) $errors[] = 'Tanggal lahir wajib diisi.';
 if (empty($jenis_kelamin)) $errors[] = 'Jenis kelamin wajib diisi.';
 if (empty($status_pernikahan)) $errors[] = 'Status pernikahan wajib diisi.';
 if (empty($no_telepon)) $errors[] = 'No. telepon wajib diisi.';
+if (strlen($no_telepon) > 13) $errors[] = 'No. telepon maksimal 13 digit.';
 if (empty($email) || !filter_var($email, FILTER_VALIDATE_EMAIL)) $errors[] = 'Email akun tidak valid.';
 if (empty($alamat)) $errors[] = 'Alamat wajib diisi.';
+if (strlen($alamat) > 300) $errors[] = 'Alamat maksimal 300 karakter.';
 if (empty($provinsi)) $errors[] = 'Provinsi wajib diisi.';
+if (strlen($provinsi) > 50) $errors[] = 'Provinsi maksimal 50 karakter.';
 if (empty($kota)) $errors[] = 'Kota wajib diisi.';
+if (strlen($kota) > 50) $errors[] = 'Kota maksimal 50 karakter.';
 if (empty($kode_pos) || strlen($kode_pos) !== 5) $errors[] = 'Kode pos harus 5 digit.';
 if (empty($pekerjaan)) $errors[] = 'Pekerjaan wajib diisi.';
+if (strlen($pekerjaan) > 60) $errors[] = 'Pekerjaan maksimal 60 karakter.';
 if (empty($pendapatan)) $errors[] = 'Pendapatan wajib diisi.';
 
 // Check if NIK already exists (compare with encrypted value for deterministic 3DES-IV)

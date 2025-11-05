@@ -58,13 +58,13 @@
                                 <label for="username" class="form-label">
                                     <i class="bi bi-person-fill me-2"></i>Username
                                 </label>
-                                <input type="text" class="form-control" id="username" name="username" placeholder="Masukkan username" required minlength="8">
+                        <input type="text" class="form-control" id="username" name="username" placeholder="Masukkan username" required minlength="8" maxlength="30">
                             </div>
                             <div class="mb-3">
                                 <label for="password" class="form-label">
                                     <i class="bi bi-lock-fill me-2"></i>Password
                                 </label>
-                                <input type="password" class="form-control" id="password" name="password" placeholder="Masukkan password" required minlength="8">
+                        <input type="password" class="form-control" id="password" name="password" placeholder="Masukkan password" required minlength="8" maxlength="64">
                             </div>
                             <div class="mb-3 form-check">
                                 <input type="checkbox" class="form-check-input" id="remember" name="remember">

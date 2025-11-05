@@ -208,7 +208,7 @@ if (is_logged_in()) {
                                     <label for="nama_lengkap" class="form-label">
                                         <i class="bi bi-person me-1"></i>Nama Lengkap <span class="text-danger">*</span>
                                     </label>
-                                    <input type="text" class="form-control" id="nama_lengkap" name="nama_lengkap" placeholder="Masukkan nama lengkap" required>
+                                    <input type="text" class="form-control" id="nama_lengkap" name="nama_lengkap" placeholder="Masukkan nama lengkap" maxlength="100" required>
                                 </div>
                                 <div class="col-md-6 mb-3">
                                     <label for="nik" class="form-label">
@@ -224,7 +224,7 @@ if (is_logged_in()) {
                                     <label for="tempat_lahir" class="form-label">
                                         <i class="bi bi-geo-alt me-1"></i>Tempat Lahir <span class="text-danger">*</span>
                                     </label>
-                                    <input type="text" class="form-control" id="tempat_lahir" name="tempat_lahir" placeholder="Masukkan tempat lahir" required>
+                                    <input type="text" class="form-control" id="tempat_lahir" name="tempat_lahir" placeholder="Masukkan tempat lahir" maxlength="50" required>
                                 </div>
                                 <div class="col-md-6 mb-3">
                                     <label for="tanggal_lahir" class="form-label">
@@ -267,7 +267,7 @@ if (is_logged_in()) {
                                     <label for="no_telepon" class="form-label">
                                         <i class="bi bi-phone me-1"></i>No. Telepon <span class="text-danger">*</span>
                                     </label>
-                                    <input type="tel" class="form-control" id="no_telepon" name="no_telepon" placeholder="08xxxxxxxxxx" pattern="[0-9]{10,13}" required>
+                                    <input type="tel" class="form-control" id="no_telepon" name="no_telepon" placeholder="08xxxxxxxxxx" pattern="[0-9]{10,13}" maxlength="13" required>
                                 </div>
                                 <div class="col-md-6 mb-3">
                                 <label for="email" class="form-label">
@@ -287,7 +287,7 @@ if (is_logged_in()) {
                                     <label for="alamat" class="form-label">
                                         <i class="bi bi-geo-alt-fill me-1"></i>Alamat Lengkap <span class="text-danger">*</span>
                                     </label>
-                                    <textarea class="form-control" id="alamat" name="alamat" rows="3" placeholder="Masukkan alamat lengkap" required></textarea>
+                                    <textarea class="form-control" id="alamat" name="alamat" rows="3" placeholder="Masukkan alamat lengkap" maxlength="300" required></textarea>
                                 </div>
                             </div>
                             
@@ -296,13 +296,13 @@ if (is_logged_in()) {
                                     <label for="provinsi" class="form-label">
                                         <i class="bi bi-map me-1"></i>Provinsi <span class="text-danger">*</span>
                                     </label>
-                                    <input type="text" class="form-control" id="provinsi" name="provinsi" placeholder="Masukkan provinsi" required>
+                                    <input type="text" class="form-control" id="provinsi" name="provinsi" placeholder="Masukkan provinsi" maxlength="50" required>
                                 </div>
                                 <div class="col-md-4 mb-3">
                                     <label for="kota" class="form-label">
                                         <i class="bi bi-building me-1"></i>Kota/Kabupaten <span class="text-danger">*</span>
                                     </label>
-                                    <input type="text" class="form-control" id="kota" name="kota" placeholder="Masukkan kota/kabupaten" required>
+                                    <input type="text" class="form-control" id="kota" name="kota" placeholder="Masukkan kota/kabupaten" maxlength="50" required>
                                 </div>
                                 <div class="col-md-4 mb-3">
                                     <label for="kode_pos" class="form-label">
@@ -321,7 +321,7 @@ if (is_logged_in()) {
                                     <label for="pekerjaan" class="form-label">
                                         <i class="bi bi-briefcase me-1"></i>Pekerjaan <span class="text-danger">*</span>
                                     </label>
-                                    <input type="text" class="form-control" id="pekerjaan" name="pekerjaan" placeholder="Masukkan pekerjaan" required>
+                                    <input type="text" class="form-control" id="pekerjaan" name="pekerjaan" placeholder="Masukkan pekerjaan" maxlength="60" required>
                                 </div>
                                 <div class="col-md-6 mb-3">
                                     <label for="pendapatan" class="form-label">

@@ -18,6 +18,17 @@ if ($judul === '' || $deskripsi === '') {
     header('Location: ../screens/pelaporan.php');
     exit;
 }
+// Limits: judul <= 150, deskripsi <= 5000
+if (strlen($judul) > 150) {
+    $_SESSION['pelaporan_error'] = 'Judul maksimal 150 karakter.';
+    header('Location: ../screens/pelaporan.php');
+    exit;
+}
+if (strlen($deskripsi) > 5000) {
+    $_SESSION['pelaporan_error'] = 'Deskripsi terlalu panjang (maksimal 5000 karakter).';
+    header('Location: ../screens/pelaporan.php');
+    exit;
+}
 
 // Cek apakah user sudah pernah submit pelaporan (hanya 1x per user) sesuai schema (created_by)
 $stmtCheck = $mysqli->prepare('SELECT id FROM pelaporan WHERE created_by = ? LIMIT 1');
