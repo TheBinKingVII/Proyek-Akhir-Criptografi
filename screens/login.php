@@ -10,7 +10,7 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
     <style>
         body {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            background: #667eea;
             min-height: 100vh;
             display: flex;
             align-items: center;
@@ -22,7 +22,7 @@
             overflow: hidden;
         }
         .login-header {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            background: #667eea;
             color: white;
             padding: 2rem;
             text-align: center;
@@ -32,7 +32,7 @@
             box-shadow: 0 0 0 0.2rem rgba(102, 126, 234, 0.25);
         }
         .btn-login {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            background: #667eea;
             border: none;
             transition: transform 0.2s;
         }
@@ -58,13 +58,13 @@
                                 <label for="username" class="form-label">
                                     <i class="bi bi-person-fill me-2"></i>Username
                                 </label>
-                                <input type="text" class="form-control" id="username" name="username" placeholder="Masukkan username" required minlength="8">
+                        <input type="text" class="form-control" id="username" name="username" placeholder="Masukkan username" required minlength="8" maxlength="30">
                             </div>
                             <div class="mb-3">
                                 <label for="password" class="form-label">
                                     <i class="bi bi-lock-fill me-2"></i>Password
                                 </label>
-                                <input type="password" class="form-control" id="password" name="password" placeholder="Masukkan password" required minlength="8">
+                        <input type="password" class="form-control" id="password" name="password" placeholder="Masukkan password" required minlength="8" maxlength="64">
                             </div>
                             <div class="mb-3 form-check">
                                 <input type="checkbox" class="form-check-input" id="remember" name="remember">

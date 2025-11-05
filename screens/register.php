@@ -10,7 +10,7 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
     <style>
         body {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            background: #667eea;
             min-height: 100vh;
             display: flex;
             align-items: center;
@@ -22,7 +22,7 @@
             overflow: hidden;
         }
         .register-header {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            background: #667eea;
             color: white;
             padding: 2rem;
             text-align: center;
@@ -32,7 +32,7 @@
             box-shadow: 0 0 0 0.2rem rgba(102, 126, 234, 0.25);
         }
         .btn-register {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            background: #667eea;
             border: none;
             transition: transform 0.2s;
         }
@@ -54,7 +54,7 @@
                     </div>
                     <div class="card-body p-4">
                         <?php
-                        // Tampilkan pesan error jika ada
+                        
                         if (isset($_SESSION['register_errors']) && !empty($_SESSION['register_errors'])) {
                             echo '<div class="alert alert-danger" role="alert">';
                             echo '<i class="bi bi-exclamation-triangle-fill me-2"></i>';
@@ -67,7 +67,7 @@
                             unset($_SESSION['register_errors']);
                         }
                         
-                        // Tampilkan pesan sukses jika ada
+                        
                         if (isset($_SESSION['register_success'])) {
                             echo '<div class="alert alert-success" role="alert">';
                             echo '<i class="bi bi-check-circle-fill me-2"></i>';
@@ -76,7 +76,7 @@
                             unset($_SESSION['register_success']);
                         }
                         
-                        // Ambil data yang sudah diisi sebelumnya
+                        
                         $saved_username = isset($_SESSION['register_data']['username']) ? htmlspecialchars($_SESSION['register_data']['username']) : '';
                         $saved_email = isset($_SESSION['register_data']['email']) ? htmlspecialchars($_SESSION['register_data']['email']) : '';
                         unset($_SESSION['register_data']);
@@ -86,25 +86,25 @@
                                 <label for="username" class="form-label">
                                     <i class="bi bi-person-fill me-2"></i>Username
                                 </label>
-                                <input type="text" class="form-control" id="username" name="username" placeholder="Masukkan username" value="<?php echo $saved_username; ?>" required minlength="8">
+                                <input type="text" class="form-control" id="username" name="username" placeholder="Masukkan username" value="<?php echo $saved_username; ?>" required minlength="8" maxlength="30">
                             </div>
                             <div class="mb-3">
                                 <label for="email" class="form-label">
                                     <i class="bi bi-envelope-fill me-2"></i>Email
                                 </label>
-                                <input type="email" class="form-control" id="email" name="email" placeholder="Masukkan email" value="<?php echo $saved_email; ?>" required>
+                                <input type="email" class="form-control" id="email" name="email" placeholder="Masukkan email" value="<?php echo $saved_email; ?>" required maxlength="100">
                             </div>
                             <div class="mb-3">
                                 <label for="password" class="form-label">
                                     <i class="bi bi-lock-fill me-2"></i>Password
                                 </label>
-                                <input type="password" class="form-control" id="password" name="password" placeholder="Masukkan password" required minlength="8">
+                                <input type="password" class="form-control" id="password" name="password" placeholder="Masukkan password" required minlength="8" maxlength="64">
                             </div>
                             <div class="mb-3">
                                 <label for="confirm_password" class="form-label">
                                     <i class="bi bi-lock-fill me-2"></i>Konfirmasi Password
                                 </label>
-                                <input type="password" class="form-control" id="confirm_password" name="confirm_password" placeholder="Ulangi password" required minlength="8">
+                                <input type="password" class="form-control" id="confirm_password" name="confirm_password" placeholder="Ulangi password" required minlength="8" maxlength="64">
                             </div>
                             <div class="mb-3 form-check">
                                 <input type="checkbox" class="form-check-input" id="agree" name="agree" required>

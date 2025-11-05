@@ -1,42 +1,85 @@
 <?php
-// Mendapatkan nama file saat ini
+
 $current_page = basename($_SERVER['PHP_SELF']);
+
+
+if (session_status() !== PHP_SESSION_ACTIVE) {
+    session_start();
+}
+$hasNasabah = false;
+if (isset($_SESSION['user']['id'])) {
+    
+    $dbPath = __DIR__ . '/../logic/db.php';
+    if (file_exists($dbPath)) {
+        require_once $dbPath;
+        if ($stmt = $mysqli->prepare('SELECT id FROM nasabah WHERE created_by = ? LIMIT 1')) {
+            $stmt->bind_param('i', $_SESSION['user']['id']);
+            $stmt->execute();
+            $stmt->store_result();
+            $hasNasabah = $stmt->num_rows > 0;
+            $stmt->close();
+        }
+    }
+}
 ?>
 <aside class="sidebar" id="sidebar" style="width: 250px; min-height: 100vh; position: fixed; left: 0; top: 0; border-right: 1px solid rgba(255, 255, 255, 0.2); padding: 20px; transition: all 0.3s;">
     <!-- Header Sidebar -->
     <div class="sidebar-header mb-4 text-center">
         <i class="bi bi-bank fs-2 text-white"></i>
         <h4 class="mt-2 mb-0">Bank System</h4>
-        <small class="text-muted">Admin Panel</small>
+        <small class="text-muted">Portal Nasabah</small>
     </div>
 
     <!-- Menu Items -->
     <nav class="sidebar-nav">
         <ul class="nav flex-column">
-            <li class="nav-item mb-2"></li>
-                <a class="nav-link menu-item <?php echo ($current_page == 'add_nasabah.php') ? 'active' : ''; ?>" href="add_nasabah.php">
-                    <i class="bi bi-person-plus me-2"></i>
-                    Tambah Nasabah
-                </a>
-            </li>
             <li class="nav-item mb-2">
-                <a class="nav-link menu-item <?php echo ($current_page == 'upload_document.php') ? 'active' : ''; ?>" href="upload_document.php">
-                    <i class="bi bi-file-earmark-arrow-up me-2"></i>
-                    Upload Dokumen
+                <a class="nav-link menu-item <?php echo ($current_page == 'dashboard.php' || $current_page == 'index.php') ? 'active' : ''; ?>" href="dashboard.php">
+                    <i class="bi bi-speedometer2 me-2"></i>
+                    Dashboard
                 </a>
             </li>
+            <?php if (!$hasNasabah): ?>
+                <li class="nav-item mb-2">
+                    <a class="nav-link menu-item <?php echo ($current_page == 'add_nasabah.php') ? 'active' : ''; ?>" href="add_nasabah.php">
+                        <i class="bi bi-person-plus me-2"></i>
+                        Daftar Nasabah
+                    </a>
+                </li>
+            <?php endif; ?>
             <li class="nav-item mb-2">
-                <a class="nav-link menu-item <?php echo ($current_page == 'virtual_atm.php') ? 'active' : ''; ?>" href="virtual_atm.php">
-                    <i class="bi bi-atm me-2"></i>
-                    Virtual ATM
+                <a class="nav-link menu-item <?php echo ($current_page == 'pelaporan.php') ? 'active' : ''; ?>" href="pelaporan.php">
+                    <i class="bi bi-flag me-2"></i>
+                    Pelaporan
                 </a>
             </li>
+            <?php 
+            
+            $hasIdentity = false;
+            if ($hasNasabah && isset($_SESSION['user']['id'])) {
+                if ($stmt = $mysqli->prepare('SELECT id FROM identity_card WHERE user_id = ? LIMIT 1')) {
+                    $stmt->bind_param('i', $_SESSION['user']['id']);
+                    $stmt->execute();
+                    $stmt->store_result();
+                    $hasIdentity = $stmt->num_rows > 0;
+                    $stmt->close();
+                }
+            }
+            if ($hasNasabah && !$hasIdentity): ?>
+                <li class="nav-item mb-2">
+                    <a class="nav-link menu-item <?php echo ($current_page == 'virtual_identity.php') ? 'active' : ''; ?>" href="virtual_identity.php">
+                        <i class="bi bi-person-vcard me-2"></i>
+                        Virtual Identity
+                    </a>
+                </li>
+            <?php endif; ?>
+            
         </ul>
     </nav>
 
     <!-- Logout -->
     <div class="sidebar-footer position-absolute bottom-0 mb-4" style="width: calc(100% - 40px);">
-        <a href="/Coba/features/auth/screens/login.php?logout=1" class="nav-link menu-item text-danger">
+        <a href="../logic/logout.php" class="nav-link menu-item text-danger">
             <i class="bi bi-box-arrow-right me-2"></i>
             Logout
         </a>
@@ -46,7 +89,7 @@ $current_page = basename($_SERVER['PHP_SELF']);
 <style>
 .sidebar {
     z-index: 1000;
-    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%) !important;
+    background: #667eea !important;
     color: white;
 }
 
