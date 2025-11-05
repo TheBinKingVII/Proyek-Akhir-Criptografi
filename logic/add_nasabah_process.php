@@ -56,17 +56,24 @@ if (empty($kode_pos) || strlen($kode_pos) !== 5) $errors[] = 'Kode pos harus 5 d
 if (empty($pekerjaan)) $errors[] = 'Pekerjaan wajib diisi.';
 if (empty($pendapatan)) $errors[] = 'Pendapatan wajib diisi.';
 
-// Check if NIK already exists
+// Check if NIK already exists (compare with encrypted value for deterministic 3DES-IV)
 if (empty($errors)) {
-    $stmt = $mysqli->prepare('SELECT id FROM nasabah WHERE nik = ? LIMIT 1');
-    if ($stmt) {
-        $stmt->bind_param('s', $nik);
-        $stmt->execute();
-        $stmt->store_result();
-        if ($stmt->num_rows > 0) {
-            $errors[] = 'NIK sudah terdaftar.';
+    try {
+        $nik_enc_check = encrypt3DES($nik);
+    } catch (Throwable $e) {
+        $nik_enc_check = '';
+    }
+    if ($nik_enc_check !== '') {
+        $stmt = $mysqli->prepare('SELECT id FROM nasabah WHERE nik = ? LIMIT 1');
+        if ($stmt) {
+            $stmt->bind_param('s', $nik_enc_check);
+            $stmt->execute();
+            $stmt->store_result();
+            if ($stmt->num_rows > 0) {
+                $errors[] = 'NIK sudah terdaftar.';
+            }
+            $stmt->close();
         }
-        $stmt->close();
     }
 }
 
